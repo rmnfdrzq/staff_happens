@@ -6,18 +6,19 @@ import bcrypt from "bcrypt";
 import SQLiteStore from "connect-sqlite3";
 import cors from "cors";
 import { CONFIG } from "./config.mjs";
-
 import {
   connectDb,
   initializeDbSchema,
   preloadUsers,
   preloadCards,
-  getDb,
 } from "./database/connection.mjs";
+import User from "./models/user.mjs";
 
+// Routes
 import authRoutes from "./routes/auth.mjs";
 import cardRoutes from "./routes/cards.mjs";
 import gameRoutes from "./routes/games.mjs";
+import userRoutes from "./routes/users.mjs";
 
 const app = express();
 const SQLiteStoreSession = SQLiteStore(session);
@@ -29,11 +30,12 @@ async function startServer() {
     await initializeDbSchema();
     await preloadUsers();
     await preloadCards();
+    console.log("Database initialized and data preloaded.");
 
     app.use(cors());
 
-    app.use(express.json());
-    app.use(express.urlencoded({ extended: true }));
+    app.use(express.json()); // For JSON parsing requests' body
+    app.use(express.urlencoded({ extended: true })); // For parsing URL-encoded bodies
 
     // Session configuration
     app.use(
@@ -42,10 +44,10 @@ async function startServer() {
           db: "sessions.sqlite",
           dir: CONFIG.SESSION_DB_DIR,
         }),
-        secret: "a very secret string for session cookies", // CHANGE THIS TO A RANDOM STRING!
+        secret: "safd78y23d9h0ada9",
         resave: false,
         saveUninitialized: false,
-        cookie: { secure: false, maxAge: 24 * 60 * 60 * 1000 },
+        cookie: { secure: false, maxAge: 24 * 60 * 60 * 1000 }, // 24 hours
       })
     );
 
@@ -53,13 +55,11 @@ async function startServer() {
     app.use(passport.initialize());
     app.use(passport.session());
 
+    // Passport Local Strategy
     passport.use(
       new LocalStrategy(async function verify(username, password, cb) {
         try {
-          const db = getDb(); // Access the DB connection
-          const user = await db.get("SELECT * FROM users WHERE username = ?", [
-            username,
-          ]);
+          const user = await User.findByUsername(username); // Use the User model here
           if (!user) {
             return cb(null, false, {
               message: "Incorrect username or password.",
@@ -94,16 +94,15 @@ async function startServer() {
     app.use("/api/auth", authRoutes);
     app.use("/api/cards", cardRoutes);
     app.use("/api/games", gameRoutes);
+    app.use("/api/users", userRoutes); // New user management route
 
-    // Start server listening
     app.listen(CONFIG.APP_PORT, () => {
       console.log(`Server listening on port ${CONFIG.APP_PORT}`);
     });
   } catch (error) {
     console.error("Failed to start server:", error);
-    process.exit(1); // Exit if server cannot start due to DB issues or other errors
+    process.exit(1);
   }
 }
 
-// Call the function to start the server
 startServer();
