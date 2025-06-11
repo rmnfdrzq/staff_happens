@@ -1,0 +1,160 @@
+import sqlite3 from "sqlite3";
+import bcrypt from "bcrypt";
+import { CONFIG } from "../config.mjs";
+import { initialCards } from "../data/initialCards.mjs";
+
+let db;
+
+/**
+ * Asynchronously connects to the SQLite database and stores the connection object
+ * @returns {Promise<sqlite3.Database>} A Promise that resolves with the DB object upon successful connection
+ */
+export async function connectDb() {
+  if (db) {
+    console.log("Database already connected.");
+    return db; // Return the existing connection if already established
+  }
+
+  return new Promise((resolve, reject) => {
+    const database = new sqlite3.Database(CONFIG.DB_NAME, (err) => {
+      if (err) {
+        console.error("Database connection error:", err.message);
+        reject(err);
+      } else {
+        console.log("Connected to the SQLite database.");
+        db = database; // Store the DB object
+        resolve(db);
+      }
+    });
+  });
+}
+
+/**
+ * Closes the database connection.
+ * @returns {Promise<void>} A Promise that resolves after the connection is closed.
+ */
+export async function closeDb() {
+  if (db) {
+    return new Promise((resolve, reject) => {
+      db.close((err) => {
+        if (err) {
+          console.error("Database closing error:", err.message);
+          reject(err);
+        } else {
+          console.log("Database connection closed.");
+          db = null; // Clear the DB object
+          resolve();
+        }
+      });
+    });
+  } else {
+    console.log("No database connection to close.");
+    return Promise.resolve();
+  }
+}
+
+/**
+ * Creates tables if they don't exist
+ */
+export async function initializeDbSchema() {
+  if (!db) {
+    throw new Error("Database not connected. Call connectDb() first.");
+  }
+
+  await db.exec(`
+    PRAGMA foreign_keys = ON;
+
+    CREATE TABLE IF NOT EXISTS users (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      username TEXT UNIQUE NOT NULL,
+      hashed_password TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS cards (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      image TEXT NOT NULL,
+      bad_luck_index REAL UNIQUE NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS games (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER,
+      start_date TEXT NOT NULL,
+      end_date TEXT,
+      status TEXT NOT NULL,
+      cards_collected INTEGER DEFAULT 0,
+      FOREIGN KEY (user_id) REFERENCES users(id)
+    );
+
+    CREATE TABLE IF NOT EXISTS game_cards (
+      game_id INTEGER,
+      card_id INTEGER,
+      status TEXT NOT NULL,
+      round_number INTEGER,
+      FOREIGN KEY (game_id) REFERENCES games(id),
+      FOREIGN KEY (card_id) REFERENCES cards(id),
+      PRIMARY KEY (game_id, card_id)
+    );
+  `);
+  console.log("Database schema initialized (tables created/ensured).");
+}
+
+/**
+ * Preloads default users into the database if they don't exist
+ */
+export async function preloadUsers() {
+  if (!db) {
+    throw new Error("Database not connected. Call connectDb() first.");
+  }
+
+  const existingUsers = await db.all("SELECT * FROM users");
+  if (existingUsers.length === 0) {
+    const hashedPassword1 = await bcrypt.hash("password123", 10);
+    const hashedPassword2 = await bcrypt.hash("secretpass", 10);
+    await db.run(
+      "INSERT INTO users (username, hashed_password) VALUES (?, ?)",
+      ["testuser1", hashedPassword1]
+    );
+    await db.run(
+      "INSERT INTO users (username, hashed_password) VALUES (?, ?)",
+      ["testuser2", hashedPassword2]
+    );
+    console.log("Default users inserted.");
+  } else {
+    console.log("Users already exist, skipping preload.");
+  }
+}
+
+/**
+ * Preloads default cards into the database if they don't exist
+ */
+export async function preloadCards() {
+  if (!db) {
+    throw new Error("Database not connected. Call connectDb() first.");
+  }
+
+  const existingCards = await db.all("SELECT * FROM cards");
+  if (existingCards.length === 0) {
+    for (const card of initialCards) {
+      await db.run(
+        "INSERT INTO cards (name, image, bad_luck_index) VALUES (?, ?, ?)",
+        [card.name, card.image, card.bad_luck_index]
+      );
+    }
+    console.log("Default cards inserted.");
+  } else {
+    console.log("Cards already exist, skipping preload.");
+  }
+}
+
+/**
+ * Returns the database object
+ * @returns {sqlite3.Database} The database object
+ */
+export function getDb() {
+  if (!db) {
+    throw new Error("Database not connected.");
+  }
+  return db;
+}
