@@ -1,0 +1,75 @@
+.profile-page {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: var(--spacing-xl);
+}
+
+.profile-title {
+  font-size: 2em;
+  margin-bottom: var(--spacing-lg);
+}
+
+.game-history-section {
+  margin-top: var(--spacing-xl);
+}
+
+.game-history-list {
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius);
+  overflow: hidden;
+}
+
+.history-item {
+  padding: var(--spacing-md);
+  border-bottom: 1px solid var(--color-border);
+  background-color: var(--color-background-light);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-sm);
+}
+
+.history-item:last-child {
+  border-bottom: none;
+}
+
+.history-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  margin-bottom: var(--spacing-sm);
+}
+
+.history-status-badge {
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-radius: var(--border-radius);
+  font-size: 0.8em;
+  font-weight: 600;
+}
+
+.history-status-badge.won {
+  background-color: var(--color-success);
+  color: var(--color-text-light);
+}
+
+.history-status-badge.lost {
+  background-color: var(--color-danger);
+  color: var(--color-text-light);
+}
+
+.history-card-list {
+  list-style: none;
+  padding-left: var(--spacing-md);
+  margin-top: var(--spacing-sm);
+}
+
+.history-card-item {
+  margin-bottom: var(--spacing-xs);
+  font-size: 0.9em;
+}
+
+.history-card-status {
+  font-weight: 600;
+  margin-left: var(--spacing-sm);
+}

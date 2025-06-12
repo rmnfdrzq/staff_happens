@@ -1,0 +1,50 @@
+.card-wrapper {
+  background-color: var(--color-background-light);
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow-sm);
+  width: 10rem;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+
+.card-wrapper.clickable {
+  cursor: pointer;
+}
+
+.card-wrapper.clickable:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-md);
+}
+
+.card-wrapper.selected {
+  border-color: var(--color-success);
+  box-shadow: 0 0 0 3px var(--color-success);
+}
+
+.card-image {
+  width: 100%;
+  height: 120px;
+  object-fit: cover;
+  display: block;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.card-body {
+  padding: var(--spacing-sm);
+  text-align: center;
+}
+
+.card-title {
+  font-size: 0.9em;
+  font-weight: 600;
+  margin-bottom: var(--spacing-sm);
+  word-wrap: break-word;
+}
+
+.card-text {
+  font-size: 0.8em;
+  color: #666;
+}

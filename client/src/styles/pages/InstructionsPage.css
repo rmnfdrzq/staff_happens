@@ -1,0 +1,33 @@
+.instructions-page {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: var(--spacing-xl);
+}
+
+.instructions-title {
+  font-size: 2em;
+  margin-bottom: var(--spacing-lg);
+}
+
+.instructions-lead {
+  font-size: 1.1em;
+  color: #555;
+  margin-bottom: var(--spacing-lg);
+}
+
+.instructions-section-title {
+  font-size: 1.5em;
+  margin-top: var(--spacing-xl);
+  margin-bottom: var(--spacing-md);
+  border-bottom: 2px solid var(--color-primary);
+  padding-bottom: var(--spacing-sm);
+}
+
+.instructions-list {
+  list-style-type: disc;
+  padding-left: var(--spacing-lg);
+}
+
+.instructions-list-item {
+  margin-bottom: var(--spacing-sm);
+}

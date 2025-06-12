@@ -1,0 +1,30 @@
+.home-page {
+  padding: var(--spacing-xl);
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.home-title {
+  font-size: 2.5em;
+  margin-bottom: var(--spacing-md);
+}
+
+.home-lead {
+  font-size: 1.2em;
+  color: #555;
+  margin-bottom: var(--spacing-xl);
+}
+
+.home-section {
+  padding: var(--spacing-lg);
+  background-color: var(--color-secondary);
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow-sm);
+}
+
+.home-buttons {
+  display: flex;
+  justify-content: center;
+  gap: var(--spacing-md);
+  margin-top: var(--spacing-lg);
+}

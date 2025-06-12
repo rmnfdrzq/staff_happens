@@ -1,0 +1,44 @@
+.header {
+  background-color: var(--color-background-dark);
+  padding: var(--spacing-md) var(--spacing-lg);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: var(--spacing-xl);
+  border-radius: var(--border-radius);
+}
+
+.header-brand {
+  color: var(--color-text-light);
+  font-size: 1.5em;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.nav-links {
+  display: flex;
+  gap: var(--spacing-lg);
+}
+
+.nav-link {
+  color: var(--color-text-light);
+  font-weight: 600;
+  transition: color 0.2s ease-in-out;
+}
+
+.nav-link:hover {
+  color: var(--color-primary);
+}
+
+.auth-section {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+.auth-username {
+  color: var(--color-text-light);
+  font-weight: 400;
+  margin-right: var(--spacing-sm);
+}
