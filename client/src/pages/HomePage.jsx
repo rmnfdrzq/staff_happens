@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom";
 import { useAuth } from "../components/AuthContext";
 import "../styles/pages/HomePage.css";
-// import "../styles/_base.css";
 
 const HomePage = () => {
   const { user } = useAuth();

@@ -5,7 +5,6 @@ import Card from "../components/Card";
 import { useAuth } from "../components/AuthContext";
 import { startNewGame, getActiveGame, getRandomCards } from "../api/api";
 import "../styles/pages/GamePage.css";
-// import "../styles/_base.css";
 
 const GamePage = () => {
   const { isAuthenticated, loading: authLoading } = useAuth();

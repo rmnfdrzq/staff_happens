@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom";
 import "../styles/pages/InstructionsPage.css";
-// import "../styles/_base.css";
 
 const InstructionsPage = () => {
   return (

@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { useAuth } from "../components/AuthContext";
 import { getUserHistory } from "../api/api";
 import "../styles/pages/ProfilePage.css";
-// import "../styles/_base.css";
 
 const ProfilePage = () => {
   const { user, loading: authLoading } = useAuth();
