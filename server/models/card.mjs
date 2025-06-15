@@ -1,41 +1,66 @@
 import { getDb } from "../database/connection.mjs";
 
 class Card {
-  static async getAll() {
+  /**
+   * Helper function to wrap sqlite3 methods in Promises
+   * @param {string} method The sqlite3 method to call (e.g., 'all', 'get', 'run')
+   * @param {string} sql The SQL query string
+   * @param {Array} params Optional: Parameters for the SQL query
+   * @returns {Promise<any>} A promise that resolves with the result of the query
+   */
+  static _query(method, sql, params = []) {
     const db = getDb();
-    return await db.all("SELECT id, name, image, bad_luck_index FROM cards");
+    return new Promise((resolve, reject) => {
+      // Use apply to pass params array to the sqlite3 method
+      db[method](sql, params, (err, result) => {
+        if (err) {
+          console.error(`Database ${method} error:`, err.message, sql, params);
+          reject(err);
+        } else {
+          resolve(result);
+        }
+      });
+    });
+  }
+
+  static async getAll() {
+    return Card._query(
+      "all",
+      "SELECT id, name, image, bad_luck_index FROM cards ORDER BY bad_luck_index ASC"
+    );
   }
 
   static async findById(id) {
-    const db = getDb();
-    return await db.get(
+    return Card._query(
+      "get",
       "SELECT id, name, image, bad_luck_index FROM cards WHERE id = ?",
       [id]
     );
   }
 
-  static async create(name, image, bad_luck_index) {
-    const db = getDb();
-    const result = await db.run(
-      "INSERT INTO cards (name, image, bad_luck_index) VALUES (?, ?, ?)",
-      [name, image, bad_luck_index]
-    );
-    return { id: result.lastID, name, image, bad_luck_index };
-  }
+  static async getRandom(count) {
+    const allCardIdsRows = await Card._query("all", "SELECT id FROM cards");
 
-  static async update(id, name, image, bad_luck_index) {
-    const db = getDb();
-    const result = await db.run(
-      "UPDATE cards SET name = ?, image = ?, bad_luck_index = ? WHERE id = ?",
-      [name, image, bad_luck_index, id]
-    );
-    return result.changes > 0;
-  }
+    if (allCardIdsRows.length === 0) {
+      return [];
+    }
 
-  static async delete(id) {
-    const db = getDb();
-    const result = await db.run("DELETE FROM cards WHERE id = ?", [id]);
-    return result.changes > 0;
+    const allCardIds = allCardIdsRows.map((row) => row.id);
+
+    const shuffledIds = allCardIds.sort(() => 0.5 - Math.random());
+    const selectedIds = shuffledIds.slice(0, count);
+
+    if (selectedIds.length === 0) {
+      return [];
+    }
+
+    const placeholders = selectedIds.map(() => "?").join(",");
+
+    return await Card._query(
+      "all",
+      `SELECT id, name, image, bad_luck_index FROM cards WHERE id IN (${placeholders}) ORDER BY bad_luck_index ASC`, // Добавил сортировку
+      selectedIds
+    );
   }
 }
 
