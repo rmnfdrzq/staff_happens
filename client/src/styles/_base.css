@@ -22,14 +22,13 @@ h3,
 h4,
 h5,
 h6 {
-  margin-bottom: var(--spacing-md);
   color: var(--color-text-dark);
   font-weight: 600;
 }
 
-p {
+/* p {
   margin-bottom: var(--spacing-md);
-}
+} */
 
 a {
   color: var(--color-primary);
@@ -48,17 +47,7 @@ ul {
   margin: 0;
 }
 
-.container {
-  width: 100%;
-  padding-left: var(--spacing-md);
-  padding-right: var(--spacing-md);
-  margin-left: auto;
-  margin-right: auto;
-  max-width: 960px;
-}
-
 .flex-center {
-  display: flex;
   justify-content: center;
   align-items: center;
 }
@@ -66,11 +55,17 @@ ul {
 .flex-column {
   display: flex;
   flex-direction: column;
+  height: 100%;
 }
 
 .flex-row {
   display: flex;
   flex-direction: row;
+}
+
+.flex-between {
+  align-items: center;
+  justify-content: space-between;
 }
 
 .gap-sm {
@@ -81,6 +76,12 @@ ul {
 }
 .gap-lg {
   gap: var(--spacing-lg);
+}
+.gap-xl {
+  gap: var(--spacing-xl);
+}
+.gap-xxl {
+  gap: var(--spacing-xxl);
 }
 
 .margin-top-lg {

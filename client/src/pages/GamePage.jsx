@@ -29,34 +29,72 @@ const GamePage = () => {
 
     try {
       if (demoMode) {
-        // For anonymous users (demo mode)
-        const cards = await getRandomCards(4); // 3 initial + 1 for round
-        const demoInitialCards = cards.slice(0, 3).map((c) => ({
-          ...c,
-          status: "initial", // Mark as initial for display
+        const cards = await getRandomCards(3);
+
+        // Mark cards as initial
+        const initialCards = cards.map((card) => ({
+          ...card,
+          status: "initial",
         }));
+
+        console.log("initialCards: ", initialCards);
+
         setGameData({
-          game: { id: "demo", status: "in_progress", cards_collected: 3 },
-          cards: demoInitialCards,
+          info: { id: "demo", status: "in_progress", cards_collected: 3 },
+          cards: initialCards,
         });
       } else {
-        // For authenticated users (full game)
         if (!isAuthenticated) {
           setError("Please log in to start a full game.");
           setLoading(false);
           return;
         }
-        const response = await startNewGame(); // Starts game on backend, returns initial cards
+        // Starts game on backend, returns initial cards
+        const response = await startNewGame();
         setGameData(response);
       }
       setLoading(false);
     } catch (err) {
       console.error("Error initializing game:", err);
-      setError(err.message || "Failed to start game.");
+      setError(err.message || "Failed to start game");
       setLoading(false);
     }
   };
 
+  // Finish game handler
+  const handleGameEnd = async (outcome) => {
+    setShowSummary(true);
+    let collectedCards = [];
+
+    if (isDemo) {
+      // In demo mode, gameData.cards contains initial cards + any won card
+      // This is simplified as the backend doesn't track demo game state
+      collectedCards = gameData.cards.filter(
+        (card) => card.status === "initial" || card.status === "won"
+      );
+      // For demo, the 'new card' is handled client-side for simplicity
+      // and won cards are added directly to gameData.cards in GameBoard for demo
+    } else {
+      // For full game, fetch the final state from the backend
+      try {
+        const finalGame = await getActiveGame(); // Fetch current game
+        collectedCards = finalGame.cards.filter(
+          (card) => card.status === "initial" || card.status === "won"
+        );
+      } catch (err) {
+        console.error("Error fetching final game details:", err);
+        setError("Failed to load final game summary.");
+      }
+    }
+    setSummaryDetails({
+      outcome: outcome,
+      collectedCards: collectedCards.sort(
+        (a, b) => a.bad_luck_index - b.bad_luck_index
+      ),
+    });
+  };
+
+  // Fetch atcitve game or start demo
   useEffect(() => {
     if (!authLoading) {
       if (isAuthenticated) {
@@ -73,45 +111,14 @@ const GamePage = () => {
             setLoading(false); // No active game, allow user to choose
           }
         };
+
         fetchActiveGame();
       } else {
-        // For anonymous users, immediately start demo
+        // For unauthenticated, immediately start demo
         initializeGame(true);
       }
     }
   }, [isAuthenticated, authLoading]);
-
-  const handleGameEnd = async (outcome) => {
-    setShowSummary(true);
-    let finalCollectedCards = [];
-
-    if (isDemo) {
-      // In demo mode, gameData.cards contains initial cards + any won card
-      // This is simplified as the backend doesn't track demo game state
-      finalCollectedCards = gameData.cards.filter(
-        (c) => c.status === "initial" || c.status === "won"
-      );
-      // For demo, the 'new card' is handled client-side for simplicity
-      // and won cards are added directly to gameData.cards in GameBoard for demo
-    } else {
-      // For full game, fetch the final state from the backend
-      try {
-        const finalGame = await getActiveGame(); // Fetch the complete game state
-        finalCollectedCards = finalGame.cards.filter(
-          (c) => c.status === "initial" || c.status === "won"
-        );
-      } catch (err) {
-        console.error("Error fetching final game details:", err);
-        setError("Failed to load final game summary.");
-      }
-    }
-    setSummaryDetails({
-      outcome: outcome,
-      collectedCards: finalCollectedCards.sort(
-        (a, b) => a.bad_luck_index - b.bad_luck_index
-      ),
-    });
-  };
 
   if (authLoading || loading) {
     return (
@@ -194,10 +201,7 @@ const GamePage = () => {
   // Render GameBoard if gameData is available
   if (gameData) {
     return (
-      <div className="container game-page">
-        <h1 className="game-title">
-          Playing Staff Happens! {isDemo ? "(Demo Mode)" : ""}
-        </h1>
+      <div className="game-page">
         <GameBoard
           initialGame={gameData}
           isDemo={isDemo}
