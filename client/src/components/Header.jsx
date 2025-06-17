@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "./AuthContext";
 import LoginForm from "./LoginForm";
 import "../styles/components/Header.css";
+import "../styles/glassEffect.css";
 
 const Header = () => {
   const { user, logout } = useAuth();

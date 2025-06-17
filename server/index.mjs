@@ -35,6 +35,7 @@ async function startServer() {
 
     app.use(express.json()); // For JSON parsing requests' body
     app.use(express.urlencoded({ extended: true })); // For parsing URL-encoded bodies
+    app.use("/images", express.static("data/images"));
 
     // Session configuration
     app.use(

@@ -5,21 +5,27 @@
 
 .instructions-title {
   font-size: 2em;
-  margin-bottom: var(--spacing-lg);
 }
 
 .instructions-lead {
   font-size: 1.1em;
-  color: #555;
-  margin-bottom: var(--spacing-lg);
+  width: 70%;
+}
+
+.instructions-block {
+  padding: var(--spacing-md) var(--spacing-xl) var(--spacing-xl)
+    var(--spacing-xl);
+  border-radius: var(--border-radius-m);
+  width: 80%;
+}
+
+.instructions-block_info {
+  z-index: 5;
+  width: 100%;
 }
 
 .instructions-section-title {
   font-size: 1.5em;
-  margin-top: var(--spacing-xl);
-  margin-bottom: var(--spacing-md);
-  border-bottom: 2px solid var(--color-primary);
-  padding-bottom: var(--spacing-sm);
 }
 
 .instructions-list {

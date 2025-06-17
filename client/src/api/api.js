@@ -84,8 +84,12 @@ export const getUserHistory = async (userId) => {
   return response.json();
 };
 
-export const getRandomCards = async (count) => {
-  const response = await fetch(`${API_BASE_URL}/cards/random/${count}`);
+export const getRandomCards = async (count, currentCards = []) => {
+  const response = await fetch(`${API_BASE_URL}/cards/random`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ count: count, currentCards: currentCards }),
+  });
   if (!response.ok) {
     const errorData = await response.json();
     throw new Error(errorData.error || "Failed to fetch random cards");

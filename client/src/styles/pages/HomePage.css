@@ -16,7 +16,6 @@
 
 .home-section {
   padding: var(--spacing-lg);
-  border-radius: var(--border-radius);
 }
 
 .home-buttons {

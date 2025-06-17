@@ -4,7 +4,12 @@ import MessageModal from "./MessageModal";
 import { getActiveGame, playRound, getRandomCards } from "../api/api";
 import "../styles/pages/GamePage.css";
 
-const GameBoard = ({ initialGame, isDemo = false, onGameEnd }) => {
+const GameBoard = ({
+  initialGame,
+  isDemo = false,
+  onGameEnd,
+  onUpdateDemoCards,
+}) => {
   const [game, setGame] = useState(initialGame);
   const [currentCards, setCurrentCards] = useState(
     initialGame.cards
@@ -13,34 +18,19 @@ const GameBoard = ({ initialGame, isDemo = false, onGameEnd }) => {
   );
   const [newCard, setNewCard] = useState(null);
   const [proposedPosition, setProposedPosition] = useState(null);
-  const [message, setMessage] = useState("");
+  const defaultMessage = {
+    title: undefined,
+    body: undefined,
+  };
+  const [message, setMessage] = useState(defaultMessage);
   const [showModal, setShowModal] = useState(false);
   const [countdown, setCountdown] = useState(30);
   const [loadingRound, setLoadingRound] = useState(false);
   const [roundNumber, setRoundNumber] = useState(
     initialGame.cards.filter((c) => c.round_number).length + 1
   );
-  // const timerRef = useRef(null);
-
-  console.log("game: ", game);
-
-  // useEffect(() => {
-  //   if (newCard && game.status === "in_progress") {
-  //     clearInterval(timerRef.current);
-  //     setCountdown(30);
-  //     timerRef.current = setInterval(() => {
-  //       setCountdown((prev) => {
-  //         if (prev <= 1) {
-  //           clearInterval(timerRef.current);
-  //           handleTimeExpired();
-  //           return 0;
-  //         }
-  //         return prev - 1;
-  //       });
-  //     }, 1000);
-  //   }
-  //   return () => clearInterval(timerRef.current); // Cleanup on unmount
-  // }, [newCard, game.status]);
+  const timerRef = useRef(null);
+  const isTimerRunningRef = useRef(false);
 
   const fetchGameState = async () => {
     try {
@@ -59,40 +49,40 @@ const GameBoard = ({ initialGame, isDemo = false, onGameEnd }) => {
     }
   };
 
+  useEffect(() => {
+    console.log(currentCards);
+  }, [currentCards]);
+
   const startRound = async () => {
-    setMessage("");
+    setMessage(defaultMessage);
     setProposedPosition(null);
-    setNewCard(null);
+    setNewCard(null); // Stop timer
     setShowModal(false);
-    // clearInterval(timerRef.current);
     setLoadingRound(true);
 
     try {
+      let drawnCardData;
       if (isDemo) {
-        // For demo, pick a random card from a pre-defined set or a temporary API call
-        const demoCards = await getRandomCards(1); // Fetch 1 random card for demo
-        const demoNewCard = demoCards[0];
-        setNewCard({
-          id: demoNewCard.id,
-          name: demoNewCard.name,
-          image: demoNewCard.image,
-          bad_luck_index: demoNewCard.bad_luck_index,
-        });
+        const demoCards = await getRandomCards(1, currentCards);
+        drawnCardData = demoCards[0];
       } else {
         const response = await playRound(game.id, null, null);
         if (response.game && response.game.status !== "in_progress") {
-          // If game ended on the server side
           setGame(response.game);
           onGameEnd(response.game.status);
+          setLoadingRound(false);
           return;
         }
-        setNewCard(response.drawnCard); // Get basic info: {id, name, image}
+        drawnCardData = response.drawnCard;
       }
+      setNewCard(drawnCardData); // Start timer
       setLoadingRound(false);
-      //setCountdown(30);
     } catch (error) {
       console.error("Error starting new round:", error);
-      setMessage("Error starting new round. Please try again.");
+      setMessage({
+        title: "Error",
+        body: "Error starting new round. Please try again",
+      });
       setShowModal(true);
       setLoadingRound(false);
     }
@@ -106,17 +96,21 @@ const GameBoard = ({ initialGame, isDemo = false, onGameEnd }) => {
 
   const handleConfirmPlacement = async () => {
     if (proposedPosition === null) {
-      setMessage("Please select a position for the new card.");
+      setMessage({
+        title: "Error",
+        body: "Please select a position for the new card",
+      });
       setShowModal(true);
       return;
     }
     if (!newCard) {
-      setMessage("No new card to place.");
+      setMessage({ title: "Error", body: "No new card to place" });
       setShowModal(true);
       return;
     }
 
-    // clearInterval(timerRef.current);
+    clearInterval(timerRef.current); // Stop timer
+    isTimerRunningRef.current = false;
 
     if (isDemo) {
       const isCorrectDemo =
@@ -140,25 +134,28 @@ const GameBoard = ({ initialGame, isDemo = false, onGameEnd }) => {
         setCurrentCards(
           updatedCards.sort((a, b) => a.bad_luck_index - b.bad_luck_index)
         );
-        msg = "Correct! You got the card. (Demo)";
+        onUpdateDemoCards(
+          updatedCards.sort((a, b) => a.bad_luck_index - b.bad_luck_index)
+        );
+        msg = "Correct! You got the card";
       } else {
-        msg = "Incorrect position. You did not get the card. (Demo)";
+        msg = "Incorrect position. You did not get the card";
       }
-      // setMessage(msg);
-      // setShowModal(true);
-      setNewCard(null); // End demo round
-      // onGameEnd("demo_finished");
+      setMessage({ title: "Round result", body: msg });
+      setShowModal(true);
+
+      // setNewCard(null); // End demo round
+      // onGameEnd("demo_finished"); // Finish demo game after first round
+
       return;
     }
 
     try {
-      // Send proposed position to server, server verifies and updates game state
       const response = await playRound(game.id, newCard.id, proposedPosition);
 
-      setMessage(response.message);
+      setMessage({ title: "Round result", body: response.message });
       setShowModal(true);
 
-      // Fetch updated game state from server
       await fetchGameState();
 
       if (response.game && response.game.status !== "in_progress") {
@@ -167,39 +164,13 @@ const GameBoard = ({ initialGame, isDemo = false, onGameEnd }) => {
       setNewCard(null); // Card processed, clear it from display
     } catch (error) {
       console.error("Error playing round:", error);
-      setMessage("Error playing round. Please try again.");
+      setMessage({
+        title: "Error",
+        body: "Error playing round. Please try again",
+      });
       setShowModal(true);
     }
   };
-
-  // const handleTimeExpired = async () => {
-  //   clearInterval(timerRef.current);
-  //   setMessage("Time expired! You did not get the card.");
-  //   setShowModal(true);
-
-  //   if (isDemo) {
-  //     setNewCard(null); // End demo round
-  //     onGameEnd("demo_finished");
-  //     return;
-  //   }
-
-  //   try {
-  //     // Notify server about timeout (proposedPositionIndex can be -1 or a special value)
-  //     const response = await playRound(game.id, newCard.id, -1); // -1 indicates timeout/no choice
-
-  //     setMessage(response.message);
-
-  //     await fetchGameState();
-
-  //     if (response.game && response.game.status !== "in_progress") {
-  //       onGameEnd(response.game.status);
-  //     }
-  //     setNewCard(null);
-  //   } catch (error) {
-  //     console.error("Error handling time expiration:", error);
-  //     setMessage("Error handling time expiration. Please try again.");
-  //   }
-  // };
 
   const renderCardsAndInsertionPoints = () => {
     const elements = [];
@@ -232,11 +203,92 @@ const GameBoard = ({ initialGame, isDemo = false, onGameEnd }) => {
     return elements;
   };
 
+  // Close modal window
+  const handleModalClose = () => {
+    if (message.title === "Round result" && isDemo) {
+      setNewCard(null); // End demo round
+      onGameEnd("demo_finished"); // Finish demo game after first round
+    }
+    setShowModal(false);
+  };
+
+  const handleTimeExpired = async () => {
+    clearInterval(timerRef.current);
+    isTimerRunningRef.current = false;
+
+    setMessage({
+      title: "Round result",
+      body: "Time expired! You did not get the card",
+    });
+
+    setShowModal(true);
+
+    if (!isDemo) {
+      try {
+        const response = await playRound(game.id, newCard.id, -1);
+
+        setMessage({ title: "Round result", body: response.message });
+
+        await fetchGameState();
+
+        if (response.game && response.game.status !== "in_progress") {
+          onGameEnd(response.game.status);
+        }
+        setNewCard(null);
+      } catch (error) {
+        console.error("Error handling time expiration:", error);
+        setMessage({
+          title: "Error",
+          body: "Error handling time expiration. Please try again",
+        });
+      }
+    }
+  };
+
+  // Timer controller
+  useEffect(() => {
+    if (
+      newCard &&
+      game.info.status === "in_progress" &&
+      !isTimerRunningRef.current
+    ) {
+      setCountdown(30); // Reset timer in the beginning of a round
+      isTimerRunningRef.current = true;
+
+      timerRef.current = setInterval(() => {
+        setCountdown((prev) => {
+          if (prev <= 1) {
+            clearInterval(timerRef.current);
+            isTimerRunningRef.current = false;
+            handleTimeExpired(); // On timeout
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+    } else if (!newCard && isTimerRunningRef.current) {
+      clearInterval(timerRef.current); // Stop timer
+      isTimerRunningRef.current = false;
+    }
+
+    // Clear timer on unmount
+    return () => {
+      if (timerRef.current) {
+        clearInterval(timerRef.current);
+        isTimerRunningRef.current = false;
+      }
+    };
+  }, [newCard, game.status]);
+
   return (
-    <div className="game-board-container gap-xxl">
+    <div className="game-board-container gap-xl">
       <div className="flex-row flex-between">
-        <h2 className="game-title">{isDemo ? "Demo game" : ""}</h2>
-        <h2 className="game-title">Collected cards: {currentCards.length}/6</h2>
+        <span className="game-title text-m text-inactive">
+          {isDemo ? "Demo game" : ""}
+        </span>
+        <span className="game-title text-m">
+          Collected cards: {currentCards.length}/6
+        </span>
       </div>
 
       <div className="game-board-layout">
@@ -244,11 +296,15 @@ const GameBoard = ({ initialGame, isDemo = false, onGameEnd }) => {
           <p>Start a round to get your first cards!</p>
         ) : newCard ? (
           <div className="game-board-layout flex-column">
-            <div className="new-card-section flex-center gap-xl">
-              <div className="new-card-container flex-row flex-between">
+            <div className="new-card-section flex-center gap-xl ">
+              <div className="new-card-container flex-row flex-between liquidGlass-wrapper padding-md">
+                <div class="liquidGlass-effect"></div>
+                <div class="liquidGlass-tint"></div>
+                <div class="liquidGlass-shine"></div>
+
                 <div className="new-card-wrapper">
                   <img
-                    src={`/images/${newCard.image}`}
+                    src={`http://localhost:5000/images/${newCard.image}`}
                     alt={newCard.name}
                     className="new-card-image"
                   />
@@ -263,7 +319,7 @@ const GameBoard = ({ initialGame, isDemo = false, onGameEnd }) => {
                   <div className="flex-center margin-top-lg">
                     <button
                       onClick={handleConfirmPlacement}
-                      className="btn btn-success"
+                      className="btn btn-primary"
                       disabled={proposedPosition === null}
                     >
                       Confirm
@@ -283,40 +339,19 @@ const GameBoard = ({ initialGame, isDemo = false, onGameEnd }) => {
         )}
       </div>
 
-      <div className="flex-center margin-top-lg">
+      <div className="flex-center">
         {!newCard && !loadingRound && game.info.status === "in_progress" && (
           <button onClick={startRound} className="btn btn-primary">
             {currentCards.length === 0 ? "Start Game" : "New Round"}
           </button>
         )}
-
-        {/* {loadingRound && (
-          <div className="flex-center flex-column gap-sm">
-            <div className="spinner"></div>
-            <p>Drawing new card...</p>
-          </div>
-        )} */}
       </div>
-
-      {/* {newCard && (
-        
-      )} */}
 
       <MessageModal
         show={showModal}
-        onClose={() => setShowModal(false)}
-        title="Game Update"
-        footer={
-          <button
-            className="btn btn-primary"
-            onClick={() => setShowModal(false)}
-          >
-            OK
-          </button>
-        }
-      >
-        <p>{message}</p>
-      </MessageModal>
+        onClose={() => handleModalClose()}
+        message={message}
+      />
     </div>
   );
 };

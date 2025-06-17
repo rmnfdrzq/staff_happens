@@ -29,7 +29,7 @@ const cardController = {
   // Get a set of random cards
   getRandomCards: async (req, res) => {
     try {
-      const count = parseInt(req.params.count, 10);
+      const { count, currentCards } = req.body;
 
       if (isNaN(count) || count <= 0) {
         return res.status(400).json({
@@ -37,9 +37,36 @@ const cardController = {
         });
       }
 
-      const randomCards = await Card.getRandom(count);
+      const existingCardIds = new Set(
+        currentCards ? currentCards.map((card) => card.id) : []
+      );
 
-      res.json(randomCards);
+      const uniqueRandomCards = [];
+
+      let attempts = 0;
+      const MAX_ATTEMPTS = 100;
+
+      while (uniqueRandomCards.length < count && attempts < MAX_ATTEMPTS) {
+        const [candidateCard] = await Card.getRandom(1);
+
+        if (!candidateCard) {
+          if (uniqueRandomCards.length === 0) {
+            return res.status(404).json({
+              error: "No new cards available to fulfill the request.",
+            });
+          } else {
+            break;
+          }
+        }
+
+        if (!existingCardIds.has(candidateCard.id)) {
+          uniqueRandomCards.push(candidateCard);
+          existingCardIds.add(candidateCard.id);
+        }
+        attempts++;
+      }
+
+      res.json(uniqueRandomCards);
     } catch (error) {
       console.error("Error fetching random cards:", error);
       res.status(500).json({ error: "Internal server error" });

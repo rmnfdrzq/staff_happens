@@ -1,4 +1,6 @@
+import { useEffect, useRef } from "react";
 import "../styles/components/Card.css";
+import "../styles/glassEffect.css";
 
 const Card = ({
   card,
@@ -6,25 +8,27 @@ const Card = ({
   onClick,
   selected = false,
 }) => {
-  const cardClasses = ["card-wrapper"];
-  if (onClick) {
-    cardClasses.push("clickable");
-  }
-  if (selected) {
-    cardClasses.push("selected");
-  }
-
-  const imageSrc = card.image
-    ? `/images/${card.image}`
-    : "https://placehold.co/150x120/cccccc/333333?text=No+Image";
+  const imageSrc = `http://localhost:5000/images/${card.image}`;
 
   return (
-    <div className={cardClasses.join(" ")} onClick={onClick}>
-      <img src={imageSrc} alt={card.name} className="card-image" />
+    <div
+      className={`card-wrapper ${onClick ? "clickable" : ""} ${
+        selected ? "selected" : ""
+      } liquidGlass-wrapper`}
+      onClick={onClick}
+    >
+      <div class="liquidGlass-effect"></div>
+      <div class="liquidGlass-tint"></div>
+      <div class="liquidGlass-shine"></div>
+
+      <div className="card-image-container">
+        <img src={imageSrc} alt={card.name} className="card-image" />
+      </div>
+
       <div className="card-body">
-        <h3 className="card-title">{card.name}</h3>
+        <h3 className="card-title text-sm">{card.name}</h3>
         {showBadLuckIndex && (
-          <p className="card-text">Index: {card.bad_luck_index}</p>
+          <p className="card-text text-s">Index: {card.bad_luck_index}</p>
         )}
       </div>
     </div>

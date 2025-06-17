@@ -12,10 +12,10 @@
 }
 
 .modal-content {
-  background-color: var(--color-background-light);
+  /* background-color: var(--color-background-light); */
   padding: var(--spacing-xl);
-  border-radius: var(--border-radius);
-  box-shadow: var(--shadow-md);
+  border-radius: var(--border-radius-s);
+  /* box-shadow: var(--shadow-md); */
   width: 90%;
   max-width: 500px;
   text-align: center;
@@ -26,6 +26,7 @@
   justify-content: space-between;
   align-items: center;
   margin-bottom: var(--spacing-md);
+  z-index: 5;
 }
 
 .modal-title {
@@ -42,6 +43,7 @@
 }
 
 .modal-body {
+  z-index: 5;
   margin-bottom: var(--spacing-lg);
 }
 

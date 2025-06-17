@@ -68,13 +68,13 @@ const ProfilePage = () => {
       ) : (
         <ul className="game-history-list">
           {history.map((game) => (
-            <li key={game.id} className="history-item shadow-sm border-rounded">
+            <li key={game.id} className="history-item shadow-sm">
               <div className="history-header">
                 <h3>
                   Game on {new Date(game.start_date).toLocaleDateString()} at{" "}
                   {new Date(game.start_date).toLocaleTimeString()}
                 </h3>
-                <div className="flex-row gap-sm">
+                <div className="flex-row gap-s">
                   <span
                     className={`history-status-badge ${
                       game.status === "won" ? "won" : "lost"

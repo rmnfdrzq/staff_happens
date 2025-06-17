@@ -58,7 +58,7 @@ const LoginForm = ({ show, handleClose }) => {
             required
           />
         </div>
-        <div className="flex-row gap-sm">
+        <div className="flex-row gap-s">
           <button type="submit" className="btn btn-primary">
             Submit
           </button>
