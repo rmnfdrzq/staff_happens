@@ -8,12 +8,11 @@ const HomePage = () => {
   return (
     <div className="container home-page text-center">
       <h1 className="home-title">Welcome to Staff Happens!</h1>
-      <p className="home-lead">
+      <p>
         Experience the horrors of student life in this single-player card game.
         Guess the "bad luck index" of various situations to collect cards and
         win!
       </p>
-      <hr />
       <div className="home-section">
         {user ? (
           <>

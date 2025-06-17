@@ -1,7 +1,7 @@
 :root {
   /* Colors */
-  --color-primary: #4a90e2;
-  --color-secondary: #f3f3f3;
+  --color-primary: #f3f3f3;
+  --color-secondary: #ddd;
   --color-text-dark: #333;
   --color-text-light: #fff;
   --color-background-dark: #282c34;
@@ -25,7 +25,7 @@
   --spacing-xxl: 48px;
 
   /* Border Radius */
-  --border-radius: 8px;
+  --border-radius: 16px;
 
   /* Shadows */
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);

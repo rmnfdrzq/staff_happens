@@ -60,7 +60,6 @@ const ProfilePage = () => {
       <h1 className="profile-title">
         User Profile: <span className="text-primary">{user.username}</span>
       </h1>
-      <hr />
       <h2 className="margin-bottom-lg">Game History</h2>
       {history.length === 0 ? (
         <div className="alert alert-info text-center">

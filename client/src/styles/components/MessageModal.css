@@ -38,7 +38,7 @@
   border: none;
   font-size: 1.5em;
   cursor: pointer;
-  color: var(--color-text-dark);
+  color: var(--color-primary);
 }
 
 .modal-body {

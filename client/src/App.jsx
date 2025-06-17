@@ -10,12 +10,14 @@ import InstructionsPage from "./pages/InstructionsPage";
 import ProfilePage from "./pages/ProfilePage";
 import Header from "./components/Header";
 import ProtectedRoute from "./components/ProtectedRoute";
+import GlassDistortionFilter from "./components/GlassDistortionFilter";
 import "./styles/_base.css";
 
 const App = () => {
   return (
     <Router>
       <Header />
+      <GlassDistortionFilter />
       <div className="main-content">
         <Routes>
           <Route path="/" element={<HomePage />} />
