@@ -29,6 +29,7 @@
   gap: var(--spacing-md);
   padding: 0 var(--spacing-md);
   border-radius: var(--border-radius-s);
+  z-index: 2;
 }
 
 .new-card-container {
@@ -103,6 +104,10 @@
   z-index: 5;
 }
 
+.game-summary_cards-list {
+  z-index: 2;
+}
+
 .game-summary-overlay {
   z-index: 0;
   position: fixed;
@@ -110,11 +115,6 @@
   left: 0;
   right: 0;
   bottom: 0;
-
-  /* height: 50%; */
-
-  /* min-width: 100%;
-  max-width: 100%; */
   width: 100vw;
 }
 

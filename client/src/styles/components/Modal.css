@@ -26,7 +26,7 @@
   justify-content: space-between;
   align-items: center;
   margin-bottom: var(--spacing-md);
-  z-index: 5;
+  z-index: 6;
 }
 
 .modal-title {
@@ -36,6 +36,9 @@
 
 .modal-close-btn {
   background: none;
+  position: absolute;
+  top: 10px;
+  right: 15px;
   border: none;
   font-size: 1.5em;
   cursor: pointer;
@@ -43,12 +46,18 @@
 }
 
 .modal-body {
-  z-index: 5;
+  z-index: 6;
   margin-bottom: var(--spacing-lg);
+  width: 80%;
 }
 
 .modal-footer {
   display: flex;
+  z-index: 6;
   justify-content: flex-end;
   gap: var(--spacing-md);
+}
+
+.auth-modal .modal-content {
+  width: 500px;
 }

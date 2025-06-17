@@ -7,7 +7,7 @@ import "./styles/layout.css";
 import "./styles/_base.css";
 import "./styles/_root.css";
 
-import { AuthProvider } from "./components/AuthContext.jsx";
+import { AuthProvider } from "./contexts/AuthContext.jsx";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>

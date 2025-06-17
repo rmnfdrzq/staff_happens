@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useAuth } from "../components/AuthContext";
+import { useAuth } from "../contexts/AuthContext";
 import { getUserHistory } from "../api/api";
 import "../styles/pages/ProfilePage.css";
 

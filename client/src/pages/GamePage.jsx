@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
 import GameBoard from "../components/GameBoard";
-import MessageModal from "../components/MessageModal";
+import MessageModal from "../components/modals/MessageModal";
 import Card from "../components/Card";
-import { useAuth } from "../components/AuthContext";
+import { useAuth } from "../contexts/AuthContext";
 import { startNewGame, getActiveGame, getRandomCards } from "../api/api";
 import "../styles/pages/GamePage.css";
 
@@ -162,7 +162,7 @@ const GamePage = () => {
             <h3>
               You collected {summaryDetails.collectedCards.length}/6 cards:
             </h3>
-            <div className="flex-row flex-center gap-m">
+            <div className="game-summary_cards-list flex-row flex-center gap-m">
               {summaryDetails.collectedCards.map((card) => (
                 <Card key={card.id} card={card} showBadLuckIndex={true} />
               ))}
@@ -177,9 +177,9 @@ const GamePage = () => {
 
           <div className="game-summary-overlay">
             <div className="game-summary-glass-container liquidGlass-wrapper">
-              <div class="liquidGlass-effect"></div>
-              <div class="liquidGlass-tint"></div>
-              <div class="liquidGlass-shine"></div>
+              <div className="liquidGlass-effect"></div>
+              <div className="liquidGlass-tint"></div>
+              <div className="liquidGlass-shine"></div>
             </div>
           </div>
         </div>
@@ -226,107 +226,6 @@ const GamePage = () => {
       )}
     </div>
   );
-
-  // if (authLoading || loading) {
-  //   return (
-  //     <div className="container flex-center margin-top-xl">
-  //       <div className="spinner"></div>
-  //       <p className="margin-left-sm">Loading game...</p>
-  //     </div>
-  //   );
-  // }
-
-  // if (error) {
-  //   return (
-  //     <div className="container margin-top-xl text-center">
-  //       <div className="alert alert-danger">{error}</div>
-  //       <button
-  //         onClick={() => initializeGame(isDemo)}
-  //         className="btn btn-primary"
-  //       >
-  //         Try Again
-  //       </button>
-  //     </div>
-  //   );
-  // }
-
-  // if (showSummary) {
-  //   return (
-  //     <div className="game-summary-section">
-  //       <div className="game-summary-info flex-column w-100 flex-center gap-l">
-  //         <div>
-  //           <h2 className="game-title">
-  //             {summaryDetails.outcome === "demo_finished"
-  //               ? "Demo game finished!"
-  //               : "Game finished!"}
-  //           </h2>
-  //         </div>
-  //         <h3>You collected {summaryDetails.collectedCards.length}/6 cards:</h3>
-  //         <div className="flex-row flex-center gap-m">
-  //           {summaryDetails.collectedCards.map((card) => (
-  //             <Card key={card.id} card={card} showBadLuckIndex={true} />
-  //           ))}
-  //         </div>
-  //         <button
-  //           onClick={() => initializeGame(isAuthenticated ? false : true)}
-  //           className="btn btn-primary margin-top-ll"
-  //         >
-  //           Start new game
-  //         </button>
-  //       </div>
-
-  //       <div className="game-summary-overlay">
-  //         <div className="game-summary-glass-container liquidGlass-wrapper">
-  //           <div class="liquidGlass-effect"></div>
-  //           <div class="liquidGlass-tint"></div>
-  //           <div class="liquidGlass-shine"></div>
-  //         </div>
-  //       </div>
-  //     </div>
-  //   );
-  // }
-
-  // // If authenticated but no game data, show choices
-  // if (isAuthenticated && !gameData) {
-  //   return (
-  //     <div className="container margin-top-xl text-center">
-  //       <h2>Start Your Staff Happens Game!</h2>
-  //       <p>Choose your game mode:</p>
-  //       <div className="flex-row flex-center gap-m margin-top-lg">
-  //         <button
-  //           onClick={() => initializeGame(false)}
-  //           className="btn btn-primary"
-  //         >
-  //           Start Full Game (Registered User)
-  //         </button>
-  //         <button
-  //           onClick={() => initializeGame(true)}
-  //           className="btn btn-secondary"
-  //         >
-  //           Play Demo Game (1 Round)
-  //         </button>
-  //       </div>
-  //     </div>
-  //   );
-  // }
-
-  // // Render GameBoard if gameData is available
-  // if (gameData) {
-  //   return (
-  //     <div className="game-page">
-  //       <GameBoard
-  //         onUpdateDemoCards={(sortedCards) =>
-  //           handleUpdateDemoCrads(sortedCards)
-  //         }
-  //         initialGame={gameData}
-  //         isDemo={isDemo}
-  //         onGameEnd={handleGameEnd}
-  //       />
-  //     </div>
-  //   );
-  // }
-
-  // return null;
 };
 
 export default GamePage;

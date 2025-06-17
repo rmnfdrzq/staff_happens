@@ -59,20 +59,42 @@ async function startServer() {
     passport.use(
       new LocalStrategy(async function verify(username, password, cb) {
         try {
-          const user = await User.findByUsername(username); // Use the User model here
+          const user = await User.findByUsername(username);
+
           if (!user) {
+            console.log("LOGIN ATTEMPT: User not found:", username); // Для отладки
             return cb(null, false, {
-              message: "Incorrect username or password.",
+              message: "Incorrect username or password",
             });
           }
+
+          // *** ДОБАВЛЕНА ЭТА ПРОВЕРКА: ***
+          if (!user.hashed_password) {
+            console.error(
+              `LOGIN ERROR: User ${username} found, but hashed_password is missing or null in DB`
+            );
+            console.log(`user: `, user);
+            return cb(null, false, {
+              message: "Authentication error: Missing password hash",
+            });
+          }
+
+          console.log("LOGIN ATTEMPT: Comparing passwords for user:", username);
+          console.log("  Input password (first arg):", password);
+          console.log("  Stored hash (second arg):", user.hashed_password);
+
           const match = await bcrypt.compare(password, user.hashed_password);
           if (!match) {
+            console.log("LOGIN ATTEMPT: Password mismatch for user:", username);
             return cb(null, false, {
               message: "Incorrect username or password.",
             });
           }
+
+          console.log("LOGIN SUCCESS: User authenticated:", username);
           return cb(null, user);
         } catch (err) {
+          console.error("LOGIN ERROR: Exception in LocalStrategy:", err);
           return cb(err);
         }
       })

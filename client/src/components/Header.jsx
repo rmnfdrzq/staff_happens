@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { useAuth } from "./AuthContext";
-import LoginForm from "./LoginForm";
+import { useAuth } from "../contexts/AuthContext";
+import AuthModal from "./modals/AuthModal";
 import "../styles/components/Header.css";
 import "../styles/glassEffect.css";
 
@@ -22,9 +22,9 @@ const Header = () => {
   return (
     <div>
       <header className="header liquidGlass-wrapper menu">
-        <div class="liquidGlass-effect"></div>
-        <div class="liquidGlass-tint"></div>
-        <div class="liquidGlass-shine"></div>
+        <div className="liquidGlass-effect"></div>
+        <div className="liquidGlass-tint"></div>
+        <div className="liquidGlass-shine"></div>
 
         <div className="flex-row flex-between liquidGlass-text">
           <nav className="nav-links">
@@ -49,7 +49,7 @@ const Header = () => {
                 <span className="auth-username">
                   <span className="text-light">{user.username}</span>
                 </span>
-                <button onClick={handleLogout} className="btn btn-secondary">
+                <button onClick={handleLogout} className="btn btn-primary">
                   Logout
                 </button>
               </>
@@ -63,7 +63,7 @@ const Header = () => {
             )}
           </div>
 
-          <LoginForm
+          <AuthModal
             show={showLoginModal}
             handleClose={() => setShowLoginModal(false)}
           />

@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import Card from "./Card";
-import MessageModal from "./MessageModal";
+import MessageModal from "./modals/MessageModal";
 import { getActiveGame, playRound, getRandomCards } from "../api/api";
 import "../styles/pages/GamePage.css";
 
@@ -298,9 +298,9 @@ const GameBoard = ({
           <div className="game-board-layout flex-column">
             <div className="new-card-section flex-center gap-xl ">
               <div className="new-card-container flex-row flex-between liquidGlass-wrapper padding-md">
-                <div class="liquidGlass-effect"></div>
-                <div class="liquidGlass-tint"></div>
-                <div class="liquidGlass-shine"></div>
+                <div className="liquidGlass-effect"></div>
+                <div className="liquidGlass-tint"></div>
+                <div className="liquidGlass-shine"></div>
 
                 <div className="new-card-wrapper">
                   <img

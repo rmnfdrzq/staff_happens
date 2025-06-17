@@ -23,6 +23,11 @@ class Card {
     });
   }
 
+  /**
+   * Retrieves all cards from the database, ordered by bad_luck_index in ascending order.
+   * @returns {Promise<Array<Object>>} A promise that resolves with an array of all card objects,
+   * each containing id, name, image, and bad_luck_index. Returns an empty array if no cards are found.
+   */
   static async getAll() {
     return Card._query(
       "all",
@@ -30,6 +35,12 @@ class Card {
     );
   }
 
+  /**
+   * Finds a single card by its ID.
+   * @param {number} id The ID of the card to find.
+   * @returns {Promise<Object|undefined>} A promise that resolves with the card object
+   * (containing id, name, image, and bad_luck_index) or undefined if no card is found.
+   */
   static async findById(id) {
     return Card._query(
       "get",
@@ -38,6 +49,14 @@ class Card {
     );
   }
 
+  /**
+   * Retrieves a specified number of unique random cards from the database.
+   * The selection ensures that no duplicate cards are returned within the same call.
+   * @param {number} count The number of random cards to retrieve.
+   * @returns {Promise<Array<Object>>} A promise that resolves with an array of unique card objects,
+   * each containing id, name, image, and bad_luck_index.
+   * Returns an empty array if no cards are available or count is 0.
+   */
   static async getRandom(count) {
     const allCardIdsRows = await Card._query("all", "SELECT id FROM cards");
 

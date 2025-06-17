@@ -12,9 +12,9 @@ const InstructionsPage = () => {
       </p>
 
       <div className="instructions-block liquidGlass-wrapper">
-        <div class="liquidGlass-effect"></div>
-        <div class="liquidGlass-tint"></div>
-        <div class="liquidGlass-shine"></div>
+        <div className="liquidGlass-effect"></div>
+        <div className="liquidGlass-tint"></div>
+        <div className="liquidGlass-shine"></div>
 
         <div className="instructions-block_info gap-m flex-column flex-center">
           <h2 className="instructions-section-title">Game Setup</h2>
@@ -33,9 +33,9 @@ const InstructionsPage = () => {
       </div>
 
       <div className="instructions-block liquidGlass-wrapper">
-        <div class="liquidGlass-effect"></div>
-        <div class="liquidGlass-tint"></div>
-        <div class="liquidGlass-shine"></div>
+        <div className="liquidGlass-effect"></div>
+        <div className="liquidGlass-tint"></div>
+        <div className="liquidGlass-shine"></div>
 
         <div className="instructions-block_info gap-m flex-column flex-center">
           <h2 className="instructions-section-title">Rounds</h2>
@@ -69,9 +69,9 @@ const InstructionsPage = () => {
       </div>
 
       <div className="instructions-block liquidGlass-wrapper">
-        <div class="liquidGlass-effect"></div>
-        <div class="liquidGlass-tint"></div>
-        <div class="liquidGlass-shine"></div>
+        <div className="liquidGlass-effect"></div>
+        <div className="liquidGlass-tint"></div>
+        <div className="liquidGlass-shine"></div>
 
         <div className="instructions-block_info gap-m flex-column flex-center">
           <h2 className="instructions-section-title">Game End Conditions</h2>
@@ -88,9 +88,9 @@ const InstructionsPage = () => {
       </div>
 
       <div className="instructions-block liquidGlass-wrapper">
-        <div class="liquidGlass-effect"></div>
-        <div class="liquidGlass-tint"></div>
-        <div class="liquidGlass-shine"></div>
+        <div className="liquidGlass-effect"></div>
+        <div className="liquidGlass-tint"></div>
+        <div className="liquidGlass-shine"></div>
 
         <div className="instructions-block_info gap-m flex-column flex-center">
           <h2 className="instructions-section-title">User Types</h2>

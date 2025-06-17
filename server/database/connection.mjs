@@ -142,16 +142,12 @@ export async function preloadUsers() {
 
   if (existingUsers.length === 0) {
     const hashedPassword1 = await bcrypt.hash("password123", 10);
-    const hashedPassword2 = await bcrypt.hash("secretpass", 10);
 
     await dbRun("INSERT INTO users (username, hashed_password) VALUES (?, ?)", [
       "testuser1",
       hashedPassword1,
     ]);
-    await dbRun("INSERT INTO users (username, hashed_password) VALUES (?, ?)", [
-      "testuser2",
-      hashedPassword2,
-    ]);
+
     console.log("Default users inserted.");
   } else {
     console.log("Users already exist, skipping preload.");

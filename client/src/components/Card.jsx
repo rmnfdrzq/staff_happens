@@ -17,9 +17,9 @@ const Card = ({
       } liquidGlass-wrapper`}
       onClick={onClick}
     >
-      <div class="liquidGlass-effect"></div>
-      <div class="liquidGlass-tint"></div>
-      <div class="liquidGlass-shine"></div>
+      <div className="liquidGlass-effect"></div>
+      <div className="liquidGlass-tint"></div>
+      <div className="liquidGlass-shine"></div>
 
       <div className="card-image-container">
         <img src={imageSrc} alt={card.name} className="card-image" />
