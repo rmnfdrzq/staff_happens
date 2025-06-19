@@ -1,9 +1,18 @@
+import { useNavigate } from "react-router-dom";
 import "../../styles/components/Modal.css";
 
 const MessageModal = ({ show, onClose, message }) => {
+  const navigate = useNavigate();
+
   if (!show) {
     return null;
   }
+
+  const handleClose = () => {
+    if (message.navigate && message.navigate.length > 0)
+      navigate(message.navigate);
+    onClose();
+  };
 
   return (
     <div className="message-modal modal-overlay">
@@ -22,7 +31,7 @@ const MessageModal = ({ show, onClose, message }) => {
             {message?.body ? message?.body : "Oops, something went wrong"}
           </div>
           <div className="modal-footer">
-            <button onClick={onClose} className="btn btn-primary">
+            <button onClick={() => handleClose()} className="btn btn-primary">
               OK
             </button>
           </div>

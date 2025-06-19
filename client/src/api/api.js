@@ -55,10 +55,12 @@ export const getActiveGame = async () => {
   const response = await fetch(`${API_BASE_URL}/games/active`, {
     credentials: "include",
   });
-  // if (!response.ok) {
-  //   const errorData = await response.json();
-  //   throw new Error(errorData.message || "Failed to fetch active game state");
-  // }
+
+  if (!response.ok) {
+    const errorData = await response.json();
+    throw new Error(errorData.error || "Failed to fetch active game.");
+  }
+
   return response.json();
 };
 

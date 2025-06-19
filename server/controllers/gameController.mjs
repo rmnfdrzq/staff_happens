@@ -86,15 +86,14 @@ const gameController = {
     try {
       const game = await Game.findActiveGameByUserId(req.user.id);
       if (!game) {
-        return res
-          .status(404)
-          .json({ message: "No active game found for this user." });
+        return res.status(200).json({
+          info: null,
+          cards: [],
+          message: "No active game found",
+        });
       }
 
       const gameCards = await Game.getGameCards(game.id);
-      console.log(
-        `getActiveGame: Found game ${game.id} with ${gameCards.length} cards.`
-      );
       res.json({ info: game, cards: gameCards });
     } catch (error) {
       console.error("getActiveGame: Error fetching active game:", error);
@@ -117,7 +116,6 @@ const gameController = {
     try {
       const game = await Game.findById(id); // Assuming Game.findById can fetch any game by ID
       if (!game) {
-        console.log(`getGameDetails: Game with ID ${id} not found.`);
         return res.status(404).json({ message: "Game not found." });
       }
 
@@ -132,9 +130,6 @@ const gameController = {
       }
 
       const gameCards = await Game.getGameCards(game.id); // This fetches ALL associated game_cards (initial, won, lost)
-      console.log(
-        `getGameDetails: Found game ${game.id} with ${gameCards.length} cards.`
-      );
 
       res.json({ info: game, cards: gameCards });
     } catch (error) {
@@ -168,34 +163,26 @@ const gameController = {
     try {
       const game = await Game.findById(gameId);
       if (!game || game.user_id !== req.user.id) {
-        console.log("playRound: Game not found or does not belong to user.");
         return res
           .status(404)
           .json({ error: "Game not found or does not belong to the user." });
       }
       if (game.status !== "in_progress") {
-        console.log("playRound: Game is not in progress. Status:", game.status);
         return res.status(400).json({ error: "Game is not in progress." });
       }
 
       if (proposedPosition === -2) {
-        console.log(
-          "playRound: Initial card draw request (proposedPosition === -2)."
-        );
         const playedCardIds = await Game.getPlayedCardIds(game.id);
         const [drawnCard] = await Card.getRandom(1, playedCardIds);
 
         if (!drawnCard) {
-          console.log(
-            "playRound: No more unique cards available for initial draw."
-          );
           return res.json({
             message: "No more unique cards available for this game.",
             game: game,
             newCard: null,
           });
         }
-        console.log("playRound: Initial card drawn:", drawnCard.name);
+
         return res.json({
           message: "New card drawn for placement.",
           game: game,
@@ -210,43 +197,25 @@ const gameController = {
           .status(400)
           .json({ error: "newCardId is required for regular round." });
       }
-
-      console.log(
-        "playRound: Attempting to BEGIN TRANSACTION for gameId:",
-        gameId
-      );
       await db.run("BEGIN TRANSACTION;");
       transactionActive = true;
-      console.log(
-        "playRound: Transaction started. transactionActive:",
-        transactionActive
-      );
 
       const newCard = await Card.findById(newCardId);
       if (!newCard) {
-        console.log("playRound: newCardId provided not found.");
         await db.run("ROLLBACK;");
         transactionActive = false;
         return res.status(400).json({ error: "Invalid card ID provided." });
       }
-      console.log("playRound: Card for placement:", newCard.name);
 
       const playedCardsInGame = await Game.getGameCards(game.id);
       const sortedCurrentCards = playedCardsInGame
         .filter((c) => c.status === "initial" || c.status === "won")
         .sort((a, b) => a.bad_luck_index - b.bad_luck_index);
-      console.log(
-        "playRound: Existing collected cards count:",
-        sortedCurrentCards.length
-      );
 
       let cardStatus;
 
       if (proposedPosition === -1) {
         cardStatus = "lost";
-        console.log(
-          "playRound: Card status set to lost due to proposedPosition -1 (timeout)."
-        );
       } else {
         const isCorrectlyPlaced =
           newCard.bad_luck_index >
@@ -257,10 +226,8 @@ const gameController = {
 
         if (isCorrectlyPlaced) {
           cardStatus = "won";
-          console.log("playRound: Card placed correctly. Status: won.");
         } else {
           cardStatus = "lost";
-          console.log("playRound: Card placed incorrectly. Status: lost.");
         }
       }
 
@@ -286,54 +253,24 @@ const gameController = {
         cardStatus,
         currentRoundNumber
       );
-      console.log(
-        `playRound: Added game card for game ${game.id}, card ${newCard.id} with status ${cardStatus}.`
-      );
 
       let updatedGameStatus = "in_progress";
-
-      console.log(
-        `playRound: Before increment - game.cards_collected: ${game.cards_collected}, game.cards_lost: ${game.cards_lost}`
-      );
 
       if (cardStatus === "won") {
         await Game.incrementCollectedCards(game.id);
         game.cards_collected++;
-        console.log(
-          `playRound: After won increment - game.cards_collected: ${game.cards_collected}`
-        );
       } else {
         await Game.incrementLostCards(game.id);
         game.cards_lost++;
-        console.log(
-          `playRound: After lost increment - game.cards_lost: ${game.cards_lost}`
-        );
       }
-
-      console.log(
-        `playRound: Final check before status update - game.cards_collected: ${game.cards_collected}, game.cards_lost: ${game.cards_lost}`
-      );
 
       if (game.cards_collected >= 3) {
         updatedGameStatus = "won";
-        console.log(
-          "playRound: Win condition met. Setting updatedGameStatus to 'won'."
-        );
       } else if (game.cards_lost >= 3) {
         updatedGameStatus = "lost";
-        console.log(
-          "playRound: Lose condition met. Setting updatedGameStatus to 'lost'."
-        );
-      } else {
-        console.log(
-          "playRound: No win/lose condition met. updatedGameStatus remains 'in_progress'."
-        );
       }
 
       if (updatedGameStatus !== "in_progress") {
-        console.log(
-          `playRound: Calling Game.updateStatus for game ${game.id} with status ${updatedGameStatus}, collected ${game.cards_collected}, lost ${game.cards_lost}`
-        );
         const statusUpdated = await Game.updateStatus(
           game.id,
           updatedGameStatus,
@@ -342,9 +279,6 @@ const gameController = {
         );
         if (statusUpdated) {
           game.status = updatedGameStatus;
-          console.log(
-            `playRound: Game status successfully updated in DB and local object to: ${game.status}`
-          );
         } else {
           console.error(
             "playRound: Failed to update game status in DB! Consider manual database check."
@@ -352,13 +286,8 @@ const gameController = {
         }
       }
 
-      console.log("playRound: Attempting to COMMIT TRANSACTION.");
       await db.run("COMMIT;");
       transactionActive = false;
-      console.log(
-        "playRound: Transaction committed. transactionActive:",
-        transactionActive
-      );
 
       let message = "";
       if (cardStatus === "won") {
@@ -390,20 +319,14 @@ const gameController = {
     } catch (error) {
       console.error("playRound: Error caught in main try block:", error);
       if (transactionActive) {
-        console.log("playRound: Transaction was active, attempting ROLLBACK.");
         try {
           await db.run("ROLLBACK;");
-          console.log("playRound: Transaction rolled back successfully.");
         } catch (rollbackError) {
           console.error(
             "playRound: Error during transaction rollback:",
             rollbackError
           );
         }
-      } else {
-        console.log(
-          "playRound: Transaction was not active, no rollback needed."
-        );
       }
       res.status(500).json({ error: "Internal server error" });
     }
@@ -416,17 +339,14 @@ const gameController = {
     }
 
     try {
-      console.log("endGame: Searching for active game for user:", req.user.id);
       const game = await Game.findActiveGameByUserId(req.user.id);
       if (!game) {
-        console.log("endGame: No active game found to end.");
         return res
           .status(404)
           .json({ message: "No active game found to end." });
       }
 
-      // Update status to 'lost' or 'ended_manually'
-      console.log(`endGame: Setting game ${game.id} status to 'lost'.`);
+      // Update status to lost or ended_manually
       const ended = await Game.updateStatus(
         game.id,
         "lost",
@@ -438,7 +358,6 @@ const gameController = {
         console.error("endGame: Failed to update game status.");
         throw new Error("Failed to update game status.");
       }
-      console.log(`endGame: Game ${game.id} ended successfully.`);
       res.json({ message: "Game ended successfully.", gameId: game.id });
     } catch (error) {
       console.error("endGame: Error ending game:", error);
