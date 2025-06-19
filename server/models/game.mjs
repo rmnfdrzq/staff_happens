@@ -149,20 +149,22 @@ class Game {
 
   /**
    * Retrieves all cards associated with a specific game, including card details.
+   * This method fetches game_cards and joins with cards table.
    * @param {number} gameId The ID of the game.
-   * @returns {Promise<Array<Object>>} A promise that resolves with an array of game card objects.
+   * @returns {Promise<Array<Object>>} A promise that resolves with an array of game card objects,
+   * each including card details like name and bad_luck_index.
    */
   static async getGameCards(gameId) {
     return Game._query(
       "all",
       `
-      SELECT gc.game_id, gc.card_id, gc.status, gc.round_number,
-             c.name, c.image, c.bad_luck_index
-      FROM game_cards gc
-      JOIN cards c ON gc.card_id = c.id
-      WHERE gc.game_id = ?
-      ORDER BY gc.round_number ASC
-    `,
+    SELECT gc.game_id, gc.card_id, gc.status, gc.round_number,
+           c.name, c.image, c.bad_luck_index
+    FROM game_cards gc
+    JOIN cards c ON gc.card_id = c.id
+    WHERE gc.game_id = ?
+    ORDER BY gc.round_number ASC
+  `,
       [gameId]
     );
   }
@@ -182,6 +184,19 @@ class Game {
       [gameId]
     );
     return result ? result.count : 0;
+  }
+
+  /**
+   * Retrieves all games played by a specific user, ordered by start date descending.
+   * @param {number} userId The ID of the user.
+   * @returns {Promise<Array<Object>>} A promise that resolves with an array of game objects.
+   */
+  static async getAllGamesByUserId(userId) {
+    return Game._query(
+      "all",
+      "SELECT id, status, cards_collected, cards_lost, start_date, end_date FROM games WHERE user_id = ? ORDER BY start_date DESC",
+      [userId]
+    );
   }
 }
 

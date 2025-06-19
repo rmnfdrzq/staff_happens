@@ -11,6 +11,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { resetSummary, setSummary } from "../redux/summarySlice";
 import { resetGame, setGame, setGameCards } from "../redux/gameSlice";
+import Loader from "../components/Loader";
 import "../styles/pages/GamePage.css";
 
 const PlayGamePage = () => {
@@ -21,11 +22,6 @@ const PlayGamePage = () => {
   const currentSummary = useSelector((state) => state.summary);
 
   const [currentCards, setCurrentCards] = useState([]);
-  // const [currentCards, setCurrentCards] = useState(
-  //   currentGame.cards
-  //     ?.filter((c) => c.status === "initial" || c.status === "won")
-  //     .sort((a, b) => a.bad_luck_index - b.bad_luck_index)
-  // );
   const [newCard, setNewCard] = useState(null);
   const [proposedPosition, setProposedPosition] = useState(null);
   const [showSummary, setShowSummary] = useState(false);
@@ -566,12 +562,7 @@ const PlayGamePage = () => {
     <div className="container">
       <div className="game-page">
         {/* Loading placeholder */}
-        {!currentGame.info && !showSummary && (
-          <div className="flex-center margin-top-xl">
-            <div className="spinner"></div>
-            <p className="margin-left-sm">Loading...</p>
-          </div>
-        )}
+        {!currentGame.info && !showSummary && <Loader />}
 
         {/* Game window */}
         {currentGame.info !== null &&

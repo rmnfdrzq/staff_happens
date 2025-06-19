@@ -13,11 +13,11 @@ import {
   preloadCards,
 } from "./database/connection.mjs";
 import User from "./models/user.mjs";
-
 // Routes
 import authRoutes from "./routes/auth.mjs";
 import cardRoutes from "./routes/cards.mjs";
 import gameRoutes from "./routes/games.mjs";
+import userRoutes from "./routes/user.mjs";
 
 const app = express();
 const SQLiteStoreSession = SQLiteStore(session);
@@ -134,6 +134,7 @@ async function startServer() {
     app.use("/api/auth", authRoutes);
     app.use("/api/cards", cardRoutes);
     app.use("/api/games", gameRoutes);
+    app.use("/api/user", userRoutes);
 
     app.listen(CONFIG.APP_PORT, () => {
       console.log(`Server listening on port ${CONFIG.APP_PORT}`);

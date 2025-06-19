@@ -94,7 +94,7 @@ export const playRound = async (gameId, newCardId, proposedPosition) => {
 };
 
 export const getUserHistory = async (userId) => {
-  const response = await fetch(`${API_BASE_URL}/users/${userId}/history`, {
+  const response = await fetch(`${API_BASE_URL}/user/${userId}/history`, {
     credentials: "include",
   });
   if (!response.ok) {
