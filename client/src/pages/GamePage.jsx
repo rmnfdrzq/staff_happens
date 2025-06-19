@@ -3,7 +3,12 @@ import GameBoard from "../components/GameBoard";
 import MessageModal from "../components/modals/MessageModal";
 import Card from "../components/Card";
 import { useAuth } from "../contexts/AuthContext";
-import { startNewGame, getActiveGame, getRandomCards } from "../api/api";
+import {
+  startNewGame,
+  getActiveGame,
+  getRandomCards,
+  getGameDetails,
+} from "../api/api";
 import "../styles/pages/GamePage.css";
 
 const GamePage = () => {
@@ -13,21 +18,25 @@ const GamePage = () => {
   const [error, setError] = useState("");
   const [isDemo, setIsDemo] = useState(false);
   const [showSummary, setShowSummary] = useState(false);
-  const [summaryDetails, setSummaryDetails] = useState({
+  const defaultSummaryDetails = {
     outcome: "",
-    collectedCards: [],
-  });
+    totalCardsCollected: 0,
+    totalCardsLost: 0,
+    allGameCards: [],
+  };
+  const [summaryDetails, setSummaryDetails] = useState(defaultSummaryDetails);
 
   // Initialize or reset the game
   const initializeGame = async (demoMode = false) => {
     setLoading(true);
     setError("");
     setShowSummary(false);
-    setSummaryDetails({ outcome: "", collectedCards: [] });
+    setSummaryDetails(defaultSummaryDetails);
     setIsDemo(demoMode);
     setGameData(null); // Clear previous game data
 
     try {
+      // For anonymous users, start new game
       if (demoMode) {
         const cards = await getRandomCards(3);
 
@@ -47,9 +56,20 @@ const GamePage = () => {
           setLoading(false);
           return;
         }
-        // Starts game on backend, returns initial cards
-        const response = await startNewGame();
-        setGameData(response);
+        const activeGame = await getActiveGame();
+
+        if (activeGame.info?.status === "in_progress") {
+          // If there is already an active game, set its data
+          setGameData(activeGame);
+        } else if (activeGame.message?.startsWith("No active game")) {
+          // If no active game, initialize a new one
+          const response = await startNewGame();
+          setGameData(response);
+        } else {
+          setError("Oops, something went wrong...");
+          setLoading(false);
+          return;
+        }
       }
       setLoading(false);
     } catch (err) {
@@ -60,34 +80,80 @@ const GamePage = () => {
   };
 
   // Finish game handler
-  const handleGameEnd = async (outcome) => {
+  const handleGameEnd = async (finalGameData) => {
     setShowSummary(true);
-    let collectedCards = [];
+    let outcomeText = "";
+    let finalCollectedCards = [];
+    let finalLostCardsCount = 0;
+    let allGameCardsForSummary = [];
+
+    if (finalGameData === "start_new") {
+      setGameData(null);
+      setShowSummary(false);
+      return;
+    }
 
     if (isDemo) {
-      // In demo mode, gameData.cards contains initial cards + any won card
-      // This is simplified as the backend doesn't track demo game state
-      console.log("gameData: ", gameData);
-      collectedCards = gameData.cards.filter(
+      outcomeText = "demo_finished";
+      finalCollectedCards = gameData.cards.filter(
         (card) => card.status === "initial" || card.status === "won"
       );
-      // For demo, the 'new card' is handled client-side for simplicity
-      // and won cards are added directly to gameData.cards in GameBoard for demo
+      finalLostCardsCount = gameData.cards.filter(
+        (card) => card.status === "lost"
+      ).length;
+      allGameCardsForSummary = gameData.cards;
     } else {
-      // For full game, fetch the final state from the backend
-      try {
-        const finalGame = await getActiveGame(); // Fetch current game
-        collectedCards = finalGame.cards.filter(
-          (card) => card.status === "initial" || card.status === "won"
+      // For full game, `finalGameData` is the game object from playRound response
+      if (
+        finalGameData &&
+        typeof finalGameData === "object" &&
+        finalGameData.status
+      ) {
+        outcomeText = finalGameData.status;
+
+        try {
+          // Use the new getGameDetails to fetch all cards for the summary
+          const gameDetailsResponse = await getGameDetails(finalGameData.id);
+          if (gameDetailsResponse && gameDetailsResponse.cards) {
+            allGameCardsForSummary = gameDetailsResponse.cards;
+            finalCollectedCards = gameDetailsResponse.cards.filter(
+              (card) => card.status === "initial" || card.status === "won"
+            );
+            finalLostCardsCount = gameDetailsResponse.cards.filter(
+              (card) => card.status === "lost"
+            ).length;
+          } else {
+            console.error(
+              "GamePage: Could not fetch all cards for summary via getGameDetails."
+            );
+            // Fallback to displaying counts from finalGameData if full cards can't be fetched
+            finalCollectedCards = []; // Cannot display actual cards without fetching
+            finalLostCardsCount = finalGameData.cards_lost || 0; // Use reported count from finalGameData
+          }
+        } catch (err) {
+          console.error(
+            "GamePage: Error fetching full game details for summary:",
+            err
+          );
+          setError("Failed to load final game summary due to backend error.");
+          // Fallback to displaying counts if fetching full cards fails
+          finalCollectedCards = [];
+          finalLostCardsCount = finalGameData.cards_lost || 0;
+        }
+      } else {
+        console.error(
+          "GamePage: handleGameEnd received unexpected finalGameData:",
+          finalGameData
         );
-      } catch (err) {
-        console.error("Error fetching final game details:", err);
-        setError("Failed to load final game summary");
+        outcomeText = "unknown";
       }
     }
+
     setSummaryDetails({
-      outcome: outcome,
-      collectedCards: collectedCards.sort(
+      outcome: outcomeText,
+      totalCardsCollected: finalCollectedCards.length,
+      totalCardsLost: finalLostCardsCount,
+      allGameCards: allGameCardsForSummary.sort(
         (a, b) => a.bad_luck_index - b.bad_luck_index
       ),
     });
@@ -103,32 +169,6 @@ const GamePage = () => {
   const handleModalClose = () => {
     setError("");
   };
-
-  // // Fetch atcitve game or start demo
-  // useEffect(() => {
-  //   if (!authLoading) {
-  //     if (isAuthenticated) {
-  //       const fetchActiveGame = async () => {
-  //         try {
-  //           const activeGame = await getActiveGame();
-  //           setGameData(activeGame);
-  //           setLoading(false);
-  //         } catch (err) {
-  //           console.log(
-  //             "No active game found, or error fetching:",
-  //             err.message
-  //           );
-  //           setLoading(false); // No active game, allow user to choose
-  //         }
-  //       };
-
-  //       fetchActiveGame();
-  //     } else {
-  //       // For unauthenticated, immediately start demo
-  //       initializeGame(true);
-  //     }
-  //   }
-  // }, [isAuthenticated, authLoading]);
 
   return (
     <div className="container">
@@ -159,16 +199,18 @@ const GamePage = () => {
                   : "Game finished!"}
               </h2>
             </div>
-            <h3>
-              You collected {summaryDetails.collectedCards.length}/6 cards:
-            </h3>
+            <h3>You collected {summaryDetails.totalCardsCollected}/6 cards:</h3>
             <div className="game-summary_cards-list flex-row flex-center gap-m">
-              {summaryDetails.collectedCards.map((card) => (
-                <Card key={card.id} card={card} showBadLuckIndex={true} />
-              ))}
+              {summaryDetails.allGameCards
+                .filter(
+                  (card) => card.status === "won" || card.status === "initial"
+                )
+                .map((card) => (
+                  <Card key={card.id} card={card} showBadLuckIndex={true} />
+                ))}
             </div>
             <button
-              onClick={() => initializeGame(isAuthenticated ? false : true)}
+              onClick={() => handleGameEnd("start_new")}
               className="btn btn-primary margin-top-ll"
             >
               Start new game

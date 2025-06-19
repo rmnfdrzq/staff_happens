@@ -1,5 +1,3 @@
-// models/game.mjs
-
 import { getDb } from "../database/connection.mjs";
 
 class Game {
@@ -13,12 +11,16 @@ class Game {
   static _query(method, sql, params = []) {
     const db = getDb();
     return new Promise((resolve, reject) => {
-      db[method](sql, params, (err, result) => {
+      db[method](sql, params, function (err, result) {
         if (err) {
           console.error(`Database ${method} error:`, err.message, sql, params);
           reject(err);
         } else {
-          resolve(result);
+          if (method === "run") {
+            resolve({ lastID: this.lastID, changes: this.changes });
+          } else {
+            resolve(result);
+          }
         }
       });
     });
@@ -33,8 +35,8 @@ class Game {
     const startDate = new Date().toISOString();
     const result = await Game._query(
       "run",
-      "INSERT INTO games (user_id, start_date, status, cards_collected) VALUES (?, ?, ?, ?)",
-      [userId, startDate, "in_progress", 0]
+      "INSERT INTO games (user_id, start_date, status, cards_collected, cards_lost) VALUES (?, ?, ?, ?, ?)",
+      [userId, startDate, "in_progress", 0, 0]
     );
     return {
       id: result.lastID,
@@ -42,6 +44,7 @@ class Game {
       start_date: startDate,
       status: "in_progress",
       cards_collected: 0,
+      cards_lost: 0,
     };
   }
 
@@ -68,23 +71,22 @@ class Game {
   }
 
   /**
-   * Updates the status and optionally cards_collected for a game.
+   * Updates the status and optionally cards_collected and cards_lost for a game.
    * @param {number} gameId The ID of the game to update.
    * @param {string} status The new status of the game.
-   * @param {number|null} cardsCollected Optional: The number of cards collected.
+   * @param {number} cardsCollected The current number of cards collected.
+   * @param {number} cardsLost The current number of cards lost.
    * @returns {Promise<boolean>} A promise that resolves to true if the update was successful, false otherwise.
    */
-  static async updateStatus(gameId, status, cardsCollected = null) {
+  static async updateStatus(gameId, status, cardsCollected, cardsLost) {
+    // Add cardsLost parameter
     const endDate = status !== "in_progress" ? new Date().toISOString() : null;
-    let query = "UPDATE games SET status = ?, end_date = ?";
-    const params = [status, endDate];
 
-    if (cardsCollected !== null) {
-      query += ", cards_collected = ?";
-      params.push(cardsCollected);
-    }
-    query += " WHERE id = ?";
-    params.push(gameId);
+    // Always include cards_collected and cards_lost when updating status,
+    // especially when changing game status (won/lost)
+    let query =
+      "UPDATE games SET status = ?, end_date = ?, cards_collected = ?, cards_lost = ? WHERE id = ?";
+    const params = [status, endDate, cardsCollected, cardsLost, gameId];
 
     const result = await Game._query("run", query, params);
     return result.changes > 0;
@@ -102,6 +104,30 @@ class Game {
       [gameId]
     );
     return result.changes > 0;
+  }
+
+  /**
+   * Increments the cards_lost count for a specific game.
+   * @param {number} gameId The ID of the game to update.
+   * @returns {Promise<boolean>} A promise that resolves to true if the update was successful, false otherwise.
+   */
+  static async incrementLostCards(gameId) {
+    // <<< Make sure this method exists
+    const result = await Game._query(
+      "run",
+      "UPDATE games SET cards_lost = cards_lost + 1 WHERE id = ?",
+      [gameId]
+    );
+    return result.changes > 0;
+  }
+
+  static async getPlayedCardIds(gameId) {
+    const rows = await Game._query(
+      "all",
+      "SELECT card_id FROM game_cards WHERE game_id = ?",
+      [gameId]
+    );
+    return rows.map((row) => row.card_id);
   }
 
   /**

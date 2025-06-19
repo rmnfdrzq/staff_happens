@@ -184,7 +184,7 @@ export const initialCards = [
     image: "student.png",
     bad_luck_index: 27.0,
   },
-  { name: "Lost favorite pen", image: "lost_pen.jpg", bad_luck_index: 0.5 },
+  { name: "Lost favorite pen", image: "student.png", bad_luck_index: 0.5 },
   {
     name: "Phone charger broke",
     image: "student.png",

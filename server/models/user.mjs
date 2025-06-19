@@ -36,6 +36,19 @@ class User {
   }
 
   /**
+   * Finds a user by their ID.
+   * @param {string} id The ID of the user to find.
+   * @returns {Promise<Object|undefined>} A promise that resolves with the user object (containing id, username, and hashed_password) or undefined if no user is found.
+   */
+  static async findById(id) {
+    return User._query(
+      "get",
+      "SELECT id, username, hashed_password FROM users WHERE id = ?",
+      [id]
+    );
+  }
+
+  /**
    * Creates a new user.
    * @param {number} username Username.
    * @param {number} hashedPassword Hashed assword.

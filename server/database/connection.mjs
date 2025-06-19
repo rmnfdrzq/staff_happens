@@ -106,6 +106,7 @@ export async function initializeDbSchema() {
         end_date TEXT,
         status TEXT NOT NULL,
         cards_collected INTEGER DEFAULT 0,
+        cards_lost INTEGER DEFAULT 0,
         FOREIGN KEY (user_id) REFERENCES users(id)
       );
 

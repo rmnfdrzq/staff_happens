@@ -1,4 +1,5 @@
 import Card from "../models/card.mjs";
+import Game from "../models/game.mjs";
 
 const cardController = {
   // Get all cards
@@ -29,7 +30,7 @@ const cardController = {
   // Get a set of random cards
   getRandomCards: async (req, res) => {
     try {
-      const { count, currentCards } = req.body;
+      const { count, gameId } = req.body;
 
       if (isNaN(count) || count <= 0) {
         return res.status(400).json({
@@ -37,33 +38,17 @@ const cardController = {
         });
       }
 
-      const existingCardIds = new Set(
-        currentCards ? currentCards.map((card) => card.id) : []
-      );
+      let excludedCardIds = [];
+      if (gameId) {
+        excludedCardIds = await Game.getPlayedCardIds(gameId);
+      }
 
-      const uniqueRandomCards = [];
+      const uniqueRandomCards = await Card.getRandom(count, excludedCardIds);
 
-      let attempts = 0;
-      const MAX_ATTEMPTS = 100;
-
-      while (uniqueRandomCards.length < count && attempts < MAX_ATTEMPTS) {
-        const [candidateCard] = await Card.getRandom(1);
-
-        if (!candidateCard) {
-          if (uniqueRandomCards.length === 0) {
-            return res.status(404).json({
-              error: "No new cards available to fulfill the request.",
-            });
-          } else {
-            break;
-          }
-        }
-
-        if (!existingCardIds.has(candidateCard.id)) {
-          uniqueRandomCards.push(candidateCard);
-          existingCardIds.add(candidateCard.id);
-        }
-        attempts++;
+      if (uniqueRandomCards.length === 0) {
+        return res.status(404).json({
+          error: "No new cards available to fulfill the request.",
+        });
       }
 
       res.json(uniqueRandomCards);

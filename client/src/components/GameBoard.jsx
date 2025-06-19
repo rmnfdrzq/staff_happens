@@ -11,11 +11,7 @@ const GameBoard = ({
   onUpdateDemoCards,
 }) => {
   const [game, setGame] = useState(initialGame);
-  const [currentCards, setCurrentCards] = useState(
-    initialGame.cards
-      .filter((c) => c.status === "initial" || c.status === "won")
-      .sort((a, b) => a.bad_luck_index - b.bad_luck_index)
-  );
+  const [currentCards, setCurrentCards] = useState([]);
   const [newCard, setNewCard] = useState(null);
   const [proposedPosition, setProposedPosition] = useState(null);
   const defaultMessage = {
@@ -27,74 +23,171 @@ const GameBoard = ({
   const [countdown, setCountdown] = useState(30);
   const [loadingRound, setLoadingRound] = useState(false);
   const [roundNumber, setRoundNumber] = useState(
-    initialGame.cards.filter((c) => c.round_number).length + 1
+    initialGame.cards?.filter((c) => c.round_number).length + 1
   );
   const timerRef = useRef(null);
   const isTimerRunningRef = useRef(false);
+  const isActionInProgressRef = useRef(false);
+  const newCardIdRef = useRef(null);
+
+  const TIME = 30; // 30 seconds for timer
+
+  useEffect(() => {
+    if (initialGame && initialGame.cards?.length > 0)
+      setCurrentCards(
+        initialGame.cards
+          ?.filter((c) => c.status === "initial" || c.status === "won")
+          .sort((a, b) => a.bad_luck_index - b.bad_luck_index)
+      );
+  }, [initialGame]);
 
   const fetchGameState = async () => {
     try {
       const fetchedGame = await getActiveGame();
-      setGame(fetchedGame.game);
-      setCurrentCards(
-        fetchedGame.cards
-          .filter((c) => c.status === "initial" || c.status === "won")
-          .sort((a, b) => a.bad_luck_index - b.bad_luck_index)
-      );
-      setRoundNumber(
-        fetchedGame.cards.filter((c) => c.round_number).length + 1
-      );
+      if (fetchedGame.info) {
+        setGame(fetchedGame);
+        setCurrentCards(
+          fetchedGame.cards
+            ?.filter((c) => c.status === "initial" || c.status === "won")
+            .sort((a, b) => a.bad_luck_index - b.bad_luck_index) || []
+        );
+        setRoundNumber(
+          (fetchedGame.cards?.filter((c) => c.round_number).length || 0) + 1
+        );
+      } else {
+        console.log("No active game found during fetchGameState in GameBoard.");
+      }
     } catch (error) {
-      console.error("Error fetching game state:", error);
+      console.error("Error fetching game state in GameBoard:", error);
     }
   };
 
-  useEffect(() => {
-    console.log(currentCards);
-  }, [currentCards]);
-
-  const startRound = async () => {
-    setMessage(defaultMessage);
-    setProposedPosition(null);
-    setNewCard(null); // Stop timer
-    setShowModal(false);
+  const executePlayRound = async (gameId, cardId, position) => {
+    if (isActionInProgressRef.current) {
+      return;
+    }
+    isActionInProgressRef.current = true;
     setLoadingRound(true);
+    clearInterval(timerRef.current);
+    isTimerRunningRef.current = false;
+    setMessage(defaultMessage); // Reset message before new round
 
     try {
-      let drawnCardData;
-      if (isDemo) {
-        const demoCards = await getRandomCards(1, currentCards);
-        drawnCardData = demoCards[0];
+      const response = await playRound(gameId, cardId, position);
+
+      if (response.isInitialDraw) {
+        setNewCard(response.newCard);
+        if (response.newCard) {
+          setCountdown(TIME);
+          isTimerRunningRef.current = true;
+          timerRef.current = setInterval(() => {
+            setCountdown((prev) => {
+              if (prev <= 1) {
+                clearInterval(timerRef.current);
+                isTimerRunningRef.current = false;
+                if (!isActionInProgressRef.current) {
+                  // Only call if no action is already in progress
+                  handleTimeExpired();
+                }
+                return 0;
+              }
+              return prev - 1;
+            });
+          }, 1000);
+        } else {
+          setMessage({
+            title: "Game Over",
+            body: "No more unique cards available. Game might end soon!",
+          });
+          setShowModal(true);
+          setLoadingRound(false);
+          isActionInProgressRef.current = false;
+        }
       } else {
-        const response = await playRound(game.id, null, null);
+        setMessage({ title: "Round result", body: response.message });
+        setShowModal(true);
+
         if (response.game && response.game.status !== "in_progress") {
           setGame(response.game);
-          onGameEnd(response.game.status);
-          setLoadingRound(false);
-          return;
+        } else {
+          await fetchGameState(); // Refresh game state for next round if game is still in progress
         }
-        drawnCardData = response.drawnCard;
+        setNewCard(null); // Clear the card after round is processed
+        setProposedPosition(null);
       }
-      setNewCard(drawnCardData); // Start timer
-      setLoadingRound(false);
     } catch (error) {
-      console.error("Error starting new round:", error);
+      console.error("Error playing round:", error);
       setMessage({
         title: "Error",
-        body: "Error starting new round. Please try again",
+        body: "Error playing round. Please try again",
       });
       setShowModal(true);
+    } finally {
       setLoadingRound(false);
+      isActionInProgressRef.current = false;
     }
+  };
+
+  const startRound = async () => {
+    if (isActionInProgressRef.current) return; // Prevent double click
+    setLoadingRound(true);
+    setMessage(defaultMessage);
+    setProposedPosition(null);
+    setNewCard(null);
+
+    if (isDemo) {
+      try {
+        const response = await getRandomCards(1, game.info.id);
+        const drawnCardData = response[0];
+        if (drawnCardData) {
+          setNewCard(drawnCardData);
+          setCountdown(TIME);
+          isTimerRunningRef.current = true;
+          timerRef.current = setInterval(() => {
+            setCountdown((prev) => {
+              if (prev <= 1) {
+                clearInterval(timerRef.current);
+                isTimerRunningRef.current = false;
+                handleTimeExpired();
+                return 0;
+              }
+              return prev - 1;
+            });
+          }, 1000);
+        } else {
+          setMessage({
+            title: "Game Over",
+            body: "No more unique cards for demo!",
+          });
+          setShowModal(true);
+        }
+      } catch (error) {
+        console.error("Error starting demo round:", error);
+        setMessage({
+          title: "Error",
+          body: "Error starting demo round. Please try again",
+        });
+        setShowModal(true);
+      } finally {
+        setLoadingRound(false);
+      }
+      return;
+    }
+
+    // position -2 means just to return a card
+    await executePlayRound(game.info.id, null, -2);
   };
 
   const handlePositionClick = (index) => {
-    if (newCard) {
+    if (newCard && !isActionInProgressRef.current) {
+      // Ensure no action is in progress
       setProposedPosition(index);
     }
   };
 
   const handleConfirmPlacement = async () => {
+    if (isActionInProgressRef.current) return; // Prevent double click or concurrent action
+
     if (proposedPosition === null) {
       setMessage({
         title: "Error",
@@ -109,10 +202,10 @@ const GameBoard = ({
       return;
     }
 
-    clearInterval(timerRef.current); // Stop timer
-    isTimerRunningRef.current = false;
-
     if (isDemo) {
+      clearInterval(timerRef.current);
+      isTimerRunningRef.current = false;
+
       const isCorrectDemo =
         newCard.bad_luck_index >
           (currentCards[proposedPosition - 1]?.bad_luck_index || -Infinity) &&
@@ -143,32 +236,66 @@ const GameBoard = ({
       }
       setMessage({ title: "Round result", body: msg });
       setShowModal(true);
-
-      // setNewCard(null); // End demo round
-      // onGameEnd("demo_finished"); // Finish demo game after first round
-
+      setNewCard(null);
+      setProposedPosition(null);
       return;
     }
 
-    try {
-      const response = await playRound(game.id, newCard.id, proposedPosition);
+    await executePlayRound(game.info.id, newCard.id, proposedPosition);
+  };
 
-      setMessage({ title: "Round result", body: response.message });
-      setShowModal(true);
+  const handleModalClose = async () => {
+    setShowModal(false);
 
-      await fetchGameState();
+    if (!isDemo && game.info?.status !== "in_progress") {
+      onGameEnd(game); // Pass the updated game object to parent
+      return;
+    }
 
-      if (response.game && response.game.status !== "in_progress") {
-        onGameEnd(response.game.status);
-      }
-      setNewCard(null); // Card processed, clear it from display
-    } catch (error) {
-      console.error("Error playing round:", error);
-      setMessage({
-        title: "Error",
-        body: "Error playing round. Please try again",
-      });
-      setShowModal(true);
+    if (isDemo && message.title === "Round result") {
+      onGameEnd("demo_finished"); // Finish demo game after 1st round
+      return;
+    }
+  };
+
+  const handleTimeExpired = async () => {
+    clearInterval(timerRef.current);
+    isTimerRunningRef.current = false;
+
+    if (isActionInProgressRef.current) {
+      return; // If already handling an action
+    }
+
+    setMessage({
+      title: "Round result",
+      body: "Time expired! You did not get the card",
+    });
+    setShowModal(true);
+
+    if (isDemo) {
+      const updatedCards = [
+        ...currentCards,
+        { ...newCard, status: "lost", round_number: roundNumber },
+      ];
+      setCurrentCards(
+        updatedCards.sort((a, b) => a.bad_luck_index - b.bad_luck_index)
+      );
+      onUpdateDemoCards(
+        updatedCards.sort((a, b) => a.bad_luck_index - b.bad_luck_index)
+      );
+      setNewCard(null);
+      setProposedPosition(null);
+      return;
+    }
+
+    if (newCardIdRef.current) {
+      await executePlayRound(game.info.id, newCardIdRef.current, -1); // -1 indicates timeout
+    } else {
+      console.error(
+        "handleTimeExpired: newCardIdRef.current was null, no card to send as lost."
+      );
+      setLoadingRound(false);
+      isActionInProgressRef.current = false;
     }
   };
 
@@ -187,10 +314,10 @@ const GameBoard = ({
     );
 
     currentCards.forEach((card, index) => {
-      elements.push(<Card key={card.id} card={card} showBadLuckIndex={true} />);
+      elements.push(<Card key={card.id} card={card} showBadLuckIndex={true} />); //
       elements.push(
         <div
-          key={`pos-${index + 1}`}
+          key={`pos-${card.id}-${index + 1}`} //
           className={`insertion-point ${
             proposedPosition === index + 1 ? "selected" : ""
           }`}
@@ -203,82 +330,27 @@ const GameBoard = ({
     return elements;
   };
 
-  // Close modal window
-  const handleModalClose = () => {
-    if (message.title === "Round result" && isDemo) {
-      setNewCard(null); // End demo round
-      onGameEnd("demo_finished"); // Finish demo game after first round
-    }
-    setShowModal(false);
-  };
-
-  const handleTimeExpired = async () => {
-    clearInterval(timerRef.current);
-    isTimerRunningRef.current = false;
-
-    setMessage({
-      title: "Round result",
-      body: "Time expired! You did not get the card",
-    });
-
-    setShowModal(true);
-
-    if (!isDemo) {
-      try {
-        const response = await playRound(game.id, newCard.id, -1);
-
-        setMessage({ title: "Round result", body: response.message });
-
-        await fetchGameState();
-
-        if (response.game && response.game.status !== "in_progress") {
-          onGameEnd(response.game.status);
-        }
-        setNewCard(null);
-      } catch (error) {
-        console.error("Error handling time expiration:", error);
-        setMessage({
-          title: "Error",
-          body: "Error handling time expiration. Please try again",
-        });
-      }
-    }
-  };
-
-  // Timer controller
   useEffect(() => {
-    if (
-      newCard &&
-      game.info.status === "in_progress" &&
-      !isTimerRunningRef.current
-    ) {
-      setCountdown(30); // Reset timer in the beginning of a round
-      isTimerRunningRef.current = true;
-
-      timerRef.current = setInterval(() => {
-        setCountdown((prev) => {
-          if (prev <= 1) {
-            clearInterval(timerRef.current);
-            isTimerRunningRef.current = false;
-            handleTimeExpired(); // On timeout
-            return 0;
-          }
-          return prev - 1;
-        });
-      }, 1000);
-    } else if (!newCard && isTimerRunningRef.current) {
-      clearInterval(timerRef.current); // Stop timer
-      isTimerRunningRef.current = false;
-    }
-
-    // Clear timer on unmount
     return () => {
       if (timerRef.current) {
         clearInterval(timerRef.current);
         isTimerRunningRef.current = false;
       }
     };
-  }, [newCard, game.status]);
+  }, []);
+
+  useEffect(() => {
+    console.log("newCard: ", newCard);
+    console.log("game: ", game);
+    console.log("currentCards: ", currentCards);
+  }, [game, currentCards, newCard]);
+
+  // Remember current newCard ID
+  useEffect(() => {
+    if (newCard?.id) {
+      newCardIdRef.current = newCard.id;
+    }
+  }, [newCard]);
 
   return (
     <div className="game-board-container gap-xl">
@@ -287,12 +359,12 @@ const GameBoard = ({
           {isDemo ? "Demo game" : ""}
         </span>
         <span className="game-title text-m">
-          Collected cards: {currentCards.length}/6
+          Collected cards: {currentCards?.length}/6
         </span>
       </div>
 
       <div className="game-board-layout">
-        {currentCards.length === 0 ? (
+        {currentCards?.length === 0 && !newCard && !loadingRound && !isDemo ? (
           <p>Start a round to get your first cards!</p>
         ) : newCard ? (
           <div className="game-board-layout flex-column">
@@ -309,7 +381,6 @@ const GameBoard = ({
                     className="new-card-image"
                   />
                 </div>
-                {/* <Card card={newCard} showBadLuckIndex={false} /> */}
                 <div className="situation-description flex-column gap-xl">
                   <h3>Your situation:</h3>
                   <p>{newCard.name}</p>
@@ -340,9 +411,17 @@ const GameBoard = ({
       </div>
 
       <div className="flex-center">
-        {!newCard && !loadingRound && game.info.status === "in_progress" && (
-          <button onClick={startRound} className="btn btn-primary">
-            {currentCards.length === 0 ? "Start Game" : "New Round"}
+        {!newCard && !loadingRound && game.info?.status === "in_progress" && (
+          <button onClick={() => startRound()} className="btn btn-primary">
+            {currentCards?.length === 0 ? "Start Game" : "New Round"}
+          </button>
+        )}
+        {game.info?.status !== "in_progress" && !loadingRound && (
+          <button
+            onClick={() => onGameEnd("start_new")}
+            className="btn btn-primary"
+          >
+            Start New Game
           </button>
         )}
       </div>

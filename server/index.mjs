@@ -31,10 +31,14 @@ async function startServer() {
     await preloadCards();
     console.log("Database initialized and data preloaded.");
 
-    app.use(cors());
-
-    app.use(express.json()); // For JSON parsing requests' body
-    app.use(express.urlencoded({ extended: true })); // For parsing URL-encoded bodies
+    app.use(
+      cors({
+        origin: "http://localhost:5173",
+        credentials: true,
+      })
+    );
+    app.use(express.json());
+    app.use(express.urlencoded({ extended: true }));
     app.use("/images", express.static("data/images"));
 
     // Session configuration
@@ -44,44 +48,43 @@ async function startServer() {
           db: "sessions.sqlite",
           dir: CONFIG.SESSION_DB_DIR,
         }),
-        secret: "safd78y23d9h0ada9",
+        secret: CONFIG.SESSION_SECRET || "sdf8-2h3287xy238h203r-2x38ex2h3f9",
         resave: false,
         saveUninitialized: false,
-        cookie: { secure: false, maxAge: 24 * 60 * 60 * 1000 }, // 24 hours
+        cookie: {
+          maxAge: 24 * 60 * 60 * 1000, // Valid for 24 hours
+          // secure: CONFIG.NODE_ENV === 'production', // True for HTTPS in production
+          httpOnly: true,
+          sameSite: "Lax",
+        },
       })
     );
 
-    // Passport.js configuration
     app.use(passport.initialize());
     app.use(passport.session());
 
-    // Passport Local Strategy
+    // Passport local strategy
     passport.use(
       new LocalStrategy(async function verify(username, password, cb) {
         try {
           const user = await User.findByUsername(username);
 
           if (!user) {
-            console.log("LOGIN ATTEMPT: User not found:", username); // Для отладки
+            console.log("LOGIN ATTEMPT: User not found:", username);
             return cb(null, false, {
               message: "Incorrect username or password",
             });
           }
 
-          // *** ДОБАВЛЕНА ЭТА ПРОВЕРКА: ***
           if (!user.hashed_password) {
             console.error(
               `LOGIN ERROR: User ${username} found, but hashed_password is missing or null in DB`
             );
-            console.log(`user: `, user);
+            console.log("user object received from DB: ", user);
             return cb(null, false, {
               message: "Authentication error: Missing password hash",
             });
           }
-
-          console.log("LOGIN ATTEMPT: Comparing passwords for user:", username);
-          console.log("  Input password (first arg):", password);
-          console.log("  Stored hash (second arg):", user.hashed_password);
 
           const match = await bcrypt.compare(password, user.hashed_password);
           if (!match) {
@@ -92,6 +95,8 @@ async function startServer() {
           }
 
           console.log("LOGIN SUCCESS: User authenticated:", username);
+
+          // Return the user object, which will be serialized
           return cb(null, user);
         } catch (err) {
           console.error("LOGIN ERROR: Exception in LocalStrategy:", err);
@@ -102,17 +107,30 @@ async function startServer() {
 
     passport.serializeUser(function (user, cb) {
       process.nextTick(function () {
-        cb(null, { id: user.id, username: user.username });
+        cb(null, user.id);
       });
     });
 
-    passport.deserializeUser(function (user, cb) {
-      process.nextTick(function () {
-        return cb(null, user);
-      });
+    passport.deserializeUser(async function (id, cb) {
+      try {
+        const user = await User.findById(id); // Retrieve the full user object from DB by ID
+        if (!user) {
+          console.log(
+            "DESERIALIZE ERROR: User with ID",
+            id,
+            "not found in DB."
+          );
+          return cb(null, false); // User not found
+        }
+        process.nextTick(function () {
+          cb(null, user); // Pass the full user object to req.user
+        });
+      } catch (err) {
+        console.error("DESERIALIZE ERROR: Exception in deserializeUser:", err);
+        cb(err);
+      }
     });
 
-    // Route connections
     app.use("/api/auth", authRoutes);
     app.use("/api/cards", cardRoutes);
     app.use("/api/games", gameRoutes);

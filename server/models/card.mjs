@@ -11,13 +11,16 @@ class Card {
   static _query(method, sql, params = []) {
     const db = getDb();
     return new Promise((resolve, reject) => {
-      // Use apply to pass params array to the sqlite3 method
-      db[method](sql, params, (err, result) => {
+      db[method](sql, params, function (err, result) {
         if (err) {
           console.error(`Database ${method} error:`, err.message, sql, params);
           reject(err);
         } else {
-          resolve(result);
+          if (method === "run") {
+            resolve({ lastID: this.lastID, changes: this.changes });
+          } else {
+            resolve(result);
+          }
         }
       });
     });
@@ -50,23 +53,29 @@ class Card {
   }
 
   /**
-   * Retrieves a specified number of unique random cards from the database.
-   * The selection ensures that no duplicate cards are returned within the same call.
+   * Retrieves a specified number of unique random cards, excluding those in excludedCardIds.
    * @param {number} count The number of random cards to retrieve.
-   * @returns {Promise<Array<Object>>} A promise that resolves with an array of unique card objects,
-   * each containing id, name, image, and bad_luck_index.
-   * Returns an empty array if no cards are available or count is 0.
+   * @param {Array<number>} excludedCardIds An array of card IDs to exclude from the selection.
+   * @returns {Promise<Array<Object>>} A promise that resolves with an array of unique card objects.
    */
-  static async getRandom(count) {
+  static async getRandom(count, excludedCardIds = []) {
+    const excludedIdsSet = new Set(excludedCardIds);
+
     const allCardIdsRows = await Card._query("all", "SELECT id FROM cards");
 
     if (allCardIdsRows.length === 0) {
       return [];
     }
 
-    const allCardIds = allCardIdsRows.map((row) => row.id);
+    const availableCardIds = allCardIdsRows
+      .map((row) => row.id)
+      .filter((id) => !excludedIdsSet.has(id));
 
-    const shuffledIds = allCardIds.sort(() => 0.5 - Math.random());
+    if (availableCardIds.length === 0) {
+      return [];
+    }
+
+    const shuffledIds = availableCardIds.sort(() => 0.5 - Math.random());
     const selectedIds = shuffledIds.slice(0, count);
 
     if (selectedIds.length === 0) {
@@ -77,7 +86,7 @@ class Card {
 
     return await Card._query(
       "all",
-      `SELECT id, name, image, bad_luck_index FROM cards WHERE id IN (${placeholders}) ORDER BY bad_luck_index ASC`, // Добавил сортировку
+      `SELECT id, name, image, bad_luck_index FROM cards WHERE id IN (${placeholders}) ORDER BY bad_luck_index ASC`,
       selectedIds
     );
   }
