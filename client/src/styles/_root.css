@@ -25,6 +25,7 @@
   --spacing-ll: 48px;
 
   /* Border Radius */
+  --border-radius-ss: 8px;
   --border-radius-xs: 14px;
   --border-radius-s: 16px;
   --border-radius-m: 20px;

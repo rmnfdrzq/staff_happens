@@ -64,6 +64,21 @@ export const getActiveGame = async () => {
   return response.json();
 };
 
+export const deleteActiveGame = async (gameId) => {
+  const response = await fetch(`/api/games/finish/${gameId}`, {
+    method: "GET",
+    headers: {
+      "Content-Type": "application/json",
+    },
+  });
+
+  if (!response.ok) {
+    const errorData = await response.json();
+    throw new Error(errorData.error || "Failed to finish game.");
+  }
+  return response.json();
+};
+
 export const getGameDetails = async (gameId) => {
   const response = await fetch(`/api/games/details/${gameId}`, {
     method: "GET",

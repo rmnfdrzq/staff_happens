@@ -16,5 +16,6 @@ router.get("/active", ensureAuthenticated, gameController.getActiveGame); // GET
 router.post("/play", ensureAuthenticated, gameController.playRound); // POST /api/games/play
 router.post("/end", ensureAuthenticated, gameController.endGame); // POST /api/games/end
 router.get("/details/:id", ensureAuthenticated, gameController.getGameDetails); // GET /api/games/details/:id
+router.get("/finish/:id", ensureAuthenticated, gameController.deleteActiveGame); // GET /api/games/finish/:id
 
 export default router;

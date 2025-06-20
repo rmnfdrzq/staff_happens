@@ -107,14 +107,14 @@ const gameController = {
       return res.status(401).json({ error: "Authentication required." });
     }
 
-    const { id } = req.params; // Expecting game ID from URL parameter, e.g., /api/games/details/123
+    const { id } = req.params; // Expecting game ID from URL parameter /api/games/details/123
 
     if (!id) {
       return res.status(400).json({ error: "Game ID is required." });
     }
 
     try {
-      const game = await Game.findById(id); // Assuming Game.findById can fetch any game by ID
+      const game = await Game.findById(id);
       if (!game) {
         return res.status(404).json({ message: "Game not found." });
       }
@@ -245,7 +245,8 @@ const gameController = {
           .json({ error: "This card has already been played in this game." });
       }
 
-      const currentRoundNumber = playedCardsInGame.length + 1;
+      const currentRoundNumber =
+        playedCardsInGame.length >= 3 ? playedCardsInGame.length - 2 : 1;
 
       await Game.addGameCard(
         game.id,
@@ -361,6 +362,55 @@ const gameController = {
       res.json({ message: "Game ended successfully.", gameId: game.id });
     } catch (error) {
       console.error("endGame: Error ending game:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  },
+
+  deleteActiveGame: async (req, res) => {
+    if (!req.user) {
+      return res.status(401).json({ error: "Authentication required." });
+    }
+
+    const { id } = req.params; // Expecting game ID from URL parameter /api/games/delete/1
+
+    if (!id) {
+      return res.status(400).json({ error: "Game ID is required." });
+    }
+
+    try {
+      // Get game details
+      const game = await Game.findById(id);
+      if (!game) {
+        return res.status(404).json({ message: "Game not found." });
+      }
+
+      // Ensure the game belongs to the authenticated user for security
+      if (game.user_id !== req.user.id) {
+        console.warn(
+          `deleteActiveGame: User ${req.user.id} attempted to access game ${id} belonging to user ${game.user_id}.`
+        );
+        return res.status(403).json({
+          message: "Access denied. This game does not belong to you.",
+        });
+      }
+
+      // Ensure the game is active
+      if (game.status !== "in_progress") {
+        return res.status(409).json({ message: "Game is not active." });
+      }
+
+      const result = await Game.deleteGameById(id);
+
+      if (result.gameDeleted === true && result.success === true)
+        return res.json({ message: "Finished" });
+      else if (result.gameDeleted === false && result.success === true)
+        return res.status(404).json({ message: "Game not found." });
+      else
+        return res.status(500).json({
+          message: "Could not finish the game due to a database error.",
+        });
+    } catch (error) {
+      console.error("deleteActiveGame: Error finishing game:", error);
       res.status(500).json({ error: "Internal server error" });
     }
   },

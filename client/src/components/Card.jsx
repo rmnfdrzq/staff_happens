@@ -28,7 +28,10 @@ const Card = ({
       <div className="card-body">
         <h3 className="card-title text-sm">{card.name}</h3>
         {showBadLuckIndex && (
-          <p className="card-text text-s">Index: {card.bad_luck_index}</p>
+          <p className="card-text text-s">
+            Index:{" "}
+            {card.bad_luck_index ? card.bad_luck_index : card.badLuckIndex}
+          </p>
         )}
       </div>
     </div>

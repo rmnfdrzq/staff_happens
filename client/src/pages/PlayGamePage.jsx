@@ -37,7 +37,7 @@ const PlayGamePage = () => {
   const [loadingRound, setLoadingRound] = useState(false);
   const [isDemo, setIsDemo] = useState(true);
   const [roundNumber, setRoundNumber] = useState(
-    currentGame.cards?.filter((c) => c.round_number).length + 1
+    currentGame?.cards?.length > 0 ? currentGame.cards.length - 2 : 1
   );
   const timerRef = useRef(null);
   const isTimerRunningRef = useRef(false);
@@ -483,9 +483,7 @@ const PlayGamePage = () => {
           ?.filter((c) => c.status === "initial" || c.status === "won")
           .sort((a, b) => a.bad_luck_index - b.bad_luck_index) || []
       );
-      setRoundNumber(
-        (currentGame.cards?.filter((c) => c.round_number > 0).length || 0) + 1
-      );
+      setRoundNumber(currentGame?.cards?.length - 2);
 
       setLoadingPage(false);
 
@@ -562,7 +560,7 @@ const PlayGamePage = () => {
     <div className="container">
       <div className="game-page">
         {/* Loading placeholder */}
-        {!currentGame.info && !showSummary && <Loader />}
+        {!currentGame.info && !showSummary && !showModal && <Loader />}
 
         {/* Game window */}
         {currentGame.info !== null &&

@@ -1,7 +1,12 @@
 import { useState } from "react";
 import MessageModal from "../components/modals/MessageModal";
 import { useAuth } from "../contexts/AuthContext";
-import { startNewGame, getActiveGame, getRandomCards } from "../api/api";
+import {
+  startNewGame,
+  getActiveGame,
+  getRandomCards,
+  deleteActiveGame,
+} from "../api/api";
 import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { resetSummary } from "../redux/summarySlice";
@@ -13,11 +18,15 @@ const StartGamePage = () => {
   const navigate = useNavigate();
 
   const { isAuthenticated, loading: authLoading } = useAuth();
-  const [error, setError] = useState("");
+  const defaultMessage = { title: undefined, body: undefined };
+  const [message, setMessage] = useState(defaultMessage);
+  const [showModal, setShowModal] = useState(false);
+  const [foundGame, setFoundGame] = useState(undefined);
 
   // Initialize or reset the game
   const initializeGame = async (demoMode = false) => {
-    setError("");
+    handleModalClose();
+    setFoundGame(undefined);
     dispatch(resetSummary()); // Clear game summary
     dispatch(resetGame()); // Clear game data
 
@@ -42,45 +51,101 @@ const StartGamePage = () => {
         navigate("/game/demo");
       } else {
         if (!isAuthenticated) {
-          setError("Please log in to start a full game");
+          setMessage({
+            title: "Error",
+            body: "Please log in to start a full game",
+          });
+          setShowModal(true);
           return;
         }
         const activeGame = await getActiveGame();
 
         if (activeGame.info?.status === "in_progress") {
-          dispatch(setGame(activeGame)); // Set current game data
-          navigate(`/game/${activeGame.info.id}`);
+          setFoundGame(activeGame);
+          setMessage({
+            title: "Active game found",
+            body: "You alrady have an active game. Do you want to continue it or start a new one?",
+            options: ["Continue", "New Game"],
+          });
+          setShowModal(true);
+          // dispatch(setGame(activeGame)); // Set current game data
+          // navigate(`/game/${activeGame.info.id}`);
         } else if (activeGame.message?.startsWith("No active game")) {
           const response = await startNewGame();
 
           dispatch(setGame(response)); // Set new game data
           navigate(`/game/${response.game.id}`);
         } else {
-          setError("Oops, something went wrong...");
+          setMessage({
+            title: "Error",
+            body: "Oops, something went wrong... Please, try again",
+          });
+          setShowModal(true);
           return;
         }
       }
     } catch (err) {
       console.error("Error initializing game:", err);
-      setError(err.message || "Failed to start game");
+      setMessage({
+        title: "Error",
+        body: err.message || "Failed to start game",
+      });
+      setShowModal(true);
+    }
+  };
+
+  const handleSwitchActiveGame = async (option) => {
+    handleModalClose();
+
+    try {
+      if (option === "Continue") {
+        dispatch(setGame(foundGame)); // Set current game data
+        navigate(`/game/${foundGame.info.id}`);
+      } else {
+        const finishGame = await deleteActiveGame(foundGame.info.id);
+        console.log("finishGame: ", finishGame);
+        if (finishGame?.message === "Finished") {
+          const newGame = await startNewGame(); // Request new game
+
+          dispatch(setGame(newGame)); // Set new game data
+          navigate(`/game/${newGame.game.id}`);
+
+          handleModalClose();
+        } else {
+          setMessage({
+            title: "Error",
+            body: "Error finishing the active game. Please, try again",
+          });
+          setShowModal(true);
+        }
+      }
+    } catch (error) {
+      console.error("Error starting game: ", error);
+      setMessage({
+        title: "Error",
+        body: "Oops, something went wrong... Please, try again",
+      });
+      setShowModal(true);
     }
   };
 
   const handleModalClose = () => {
-    setError("");
+    setMessage(defaultMessage);
+    setShowModal(false);
   };
 
   return (
     <div className="container">
-      {error.length > 0 && (
-        <div className="margin-top-xl text-center">
-          <MessageModal
-            show={true}
-            onClose={() => handleModalClose()}
-            message={{ title: "Error", body: error }}
-          />
-        </div>
-      )}
+      {/* {error.length > 0 && (
+        <div className="margin-top-xl text-center"> */}
+      <MessageModal
+        show={showModal}
+        onClose={() => handleModalClose()}
+        message={message}
+        onAction={(option) => handleSwitchActiveGame(option)}
+      />
+      {/* </div>
+      )} */}
 
       <div className="game-mode-selector margin-top-xl text-center">
         <h2>Choose your game mode:</h2>

@@ -198,6 +198,78 @@ class Game {
       [userId]
     );
   }
+
+  /**
+   * Deletes a specific game and all its associated game cards from the database.
+   * This operation is performed within a transaction to ensure data integrity.
+   *
+   * @param {number} gameId The ID of the game to delete.
+   * @returns {Promise<{success: boolean, gameDeleted: boolean, cardsDeletedCount: number, message?: string}>}
+   * A promise that resolves with an object indicating the success of the operation,
+   * whether the game itself was deleted, the count of cards deleted, and an optional message.
+   */
+  static async deleteGameById(gameId) {
+    const db = getDb();
+    let cardsDeletedCount = 0;
+    let gameDeleted = false;
+
+    try {
+      await db.run("BEGIN TRANSACTION;");
+
+      // Delete records from game_cards table
+      const deleteCardsResult = await Game._query(
+        "run",
+        "DELETE FROM game_cards WHERE game_id = ?",
+        [gameId]
+      );
+      cardsDeletedCount = deleteCardsResult.changes;
+      console.log(`Deleted ${cardsDeletedCount} cards for game ID ${gameId}.`);
+
+      // Delete record from games table
+      const deleteGameResult = await Game._query(
+        "run",
+        "DELETE FROM games WHERE id = ?",
+        [gameId]
+      );
+      gameDeleted = deleteGameResult.changes > 0;
+      console.log(`Game ID ${gameId} deletion status: ${gameDeleted}`);
+
+      await db.run("COMMIT;"); // Commit transaction
+
+      if (gameDeleted) {
+        return {
+          success: true,
+          gameDeleted: true,
+          cardsDeletedCount: cardsDeletedCount,
+          message: `Game and ${cardsDeletedCount} associated cards deleted successfully.`,
+        };
+      } else {
+        // If gameDeleted is false, it means no game was found with that ID
+        return {
+          success: true,
+          gameDeleted: false,
+          cardsDeletedCount: 0, // No cards would have been deleted if the game itself wasn't found
+          message: "No game found with the specified ID to delete.",
+        };
+      }
+    } catch (error) {
+      console.error(`Error deleting game ${gameId}:`, error);
+      try {
+        await db.run("ROLLBACK;"); // Rollback transaction on error
+      } catch (rollbackError) {
+        console.error(
+          `Error during rollback for game ${gameId}:`,
+          rollbackError
+        );
+      }
+      return {
+        success: false,
+        gameDeleted: false,
+        cardsDeletedCount: 0,
+        message: "Failed to delete game due to database error.",
+      };
+    }
+  }
 }
 
 export default Game;

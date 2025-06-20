@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import "../../styles/components/Modal.css";
 
-const MessageModal = ({ show, onClose, message }) => {
+const MessageModal = ({ show, onClose, message, onAction }) => {
   const navigate = useNavigate();
 
   if (!show) {
@@ -28,12 +28,29 @@ const MessageModal = ({ show, onClose, message }) => {
             </h2>
           </div>
           <div className="modal-body">
-            {message?.body ? message?.body : "Oops, something went wrong"}
+            {message?.body
+              ? message?.body
+              : "Oops, something went wrong... Please, try again"}
           </div>
           <div className="modal-footer">
-            <button onClick={() => handleClose()} className="btn btn-primary">
-              OK
-            </button>
+            {message.options?.length > 0 ? (
+              <div className="flex-row gap-l">
+                {message.options.map((option) => {
+                  return (
+                    <button
+                      onClick={() => onAction(option)}
+                      className="btn btn-primary"
+                    >
+                      {option}
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <button onClick={() => handleClose()} className="btn btn-primary">
+                OK
+              </button>
+            )}
           </div>
         </div>
       </div>

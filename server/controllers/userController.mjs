@@ -50,12 +50,14 @@ const userController = {
             image: card.image,
           }));
 
+          const initialCards = formattedCards.filter(
+            (card) => card.status === "initial"
+          );
+
           return {
             gameId: game.id,
             status: game.status,
-            cardsCollected: game.cards_collected,
-            cardsLost: game.cards_lost,
-            startDate: game.start_date,
+            cardsCollectedInTotal: game.cards_collected + initialCards.length,
             endDate: game.end_date,
             allCards: formattedCards.sort((a, b) => {
               // Initial cards first, then sorted by round, then sorted by bad luck index
