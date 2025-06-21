@@ -4,3 +4,4 @@ Desktop.ini
 Thumbs.db
 staffhappens.sqlite
 sessions.sqlite
+*.local
