@@ -37,17 +37,16 @@ const Header = () => {
             <Link to="/game" className="nav-link">
               Play Game
             </Link>
-            {user && (
-              <Link to="/profile" className="nav-link">
-                Profile
-              </Link>
-            )}
           </nav>
           <div className="auth-section">
             {user ? (
               <>
                 <span className="auth-username">
-                  <span className="text-light">{user.username}</span>
+                  <span className="text-light">
+                    <Link to="/profile" className="nav-link">
+                      {user.username}
+                    </Link>
+                  </span>
                 </span>
                 <button onClick={handleLogout} className="btn btn-primary">
                   Logout

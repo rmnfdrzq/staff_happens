@@ -457,19 +457,6 @@ const PlayGamePage = () => {
         // Define isDemo status
         if (currentGameId === "demo") setIsDemo(true);
         else setIsDemo(false);
-      } else {
-        if (
-          currentGame.info === null &&
-          currentSummary.gameId === null &&
-          !initialLoadRef.current
-        ) {
-          setMessage({
-            navigate: "/game",
-            title: "Game reloaded",
-            body: "Now you will be redirected to Start Game page. You will be able to enter the gama again",
-          });
-          setShowModal(true);
-        }
       }
     }
   }, [currentGameId]);

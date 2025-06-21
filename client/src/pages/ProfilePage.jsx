@@ -83,77 +83,76 @@ const ProfilePage = () => {
       />
 
       <div className="profile-page text-center">
-        <h1 className="profile-title">Game History</h1>
-        {/* <h2 className="margin-bottom-lg">Game History</h2> */}
         {history?.length === 0 ? null : (
-          // <div className="alert alert-info text-center">
-          //   No completed games yet. Start playing!
-          // </div>
-          <ul className="game-history-list flex-column gap-xl">
-            {history?.map((game) => (
-              <li key={game.id} className="history-item liquidGlass-wrapper">
-                <div className="liquidGlass-effect"></div>
-                <div className="liquidGlass-tint"></div>
-                <div className="liquidGlass-shine"></div>
+          <div className="flex-column w-100">
+            <h1 className="profile-title">Game History</h1>
+            <ul className="game-history-list flex-column gap-xl">
+              {history?.map((game) => (
+                <li key={game.id} className="history-item liquidGlass-wrapper">
+                  <div className="liquidGlass-effect"></div>
+                  <div className="liquidGlass-tint"></div>
+                  <div className="liquidGlass-shine"></div>
 
-                <div className="history-item_main-info flex-column w-100 gap-s">
-                  <div className="history-header">
-                    <div className="flex-row gap-s">
-                      <h3>{formatDate(game.endDate)}</h3>
-                      <span
-                        className={`history-status-badge ${
-                          game.status === "won" ? "won" : "lost"
-                        }`}
-                      >
-                        {game.status.toUpperCase()}
+                  <div className="history-item_main-info flex-column w-100 gap-s">
+                    <div className="history-header">
+                      <div className="flex-row gap-s">
+                        <h3>{formatDate(game.endDate)}</h3>
+                        <span
+                          className={`history-status-badge ${
+                            game.status === "won" ? "won" : "lost"
+                          }`}
+                        >
+                          {game.status.toUpperCase()}
+                        </span>
+                      </div>
+                      <span className="history-secondary-info">
+                        Collected cards: {game.cardsCollectedInTotal}/6
                       </span>
                     </div>
-                    <span className="history-secondary-info">
-                      Collected cards: {game.cardsCollectedInTotal}/6
-                    </span>
-                  </div>
-                  <div className="cards-involved-title">
-                    <span className="history-secondary-info">
-                      Cards involved:
-                    </span>
-                  </div>
-                  <ul className="history-card-list text-left">
-                    <div className="history-cards-container">
-                      {game?.allCards?.map((card, cardIndex) => (
-                        <li key={cardIndex} className="history-card-item">
-                          <div className="history-card-item_header flex-row flex-between">
-                            <span
-                              className={`history-status-badge ${
-                                card.status === "won"
-                                  ? "won"
-                                  : card.status === "lost"
-                                  ? "lost"
-                                  : "initial"
-                              }`}
-                            >
-                              {card.status === "won"
-                                ? "Won"
-                                : card.status === "lost"
-                                ? "Lost"
-                                : "Initial"}
-                            </span>
-                            <span className="history-card-status">
-                              {card.roundNumber && `Round: ${card.roundNumber}`}
-                            </span>
-                          </div>
-                          <Card
-                            key={cardIndex}
-                            card={card}
-                            showBadLuckIndex={true}
-                          />
-                        </li>
-                      ))}
+                    <div className="cards-involved-title">
+                      <span className="history-secondary-info">
+                        Cards involved:
+                      </span>
                     </div>
-                  </ul>
-                </div>
-              </li>
-            ))}
-          </ul>
+                    <ul className="history-card-list text-left">
+                      <div className="history-cards-container">
+                        {game?.allCards?.map((card, cardIndex) => (
+                          <li key={cardIndex} className="history-card-item">
+                            <div className="history-card-item_header flex-row flex-between">
+                              <span
+                                className={`history-status-badge ${
+                                  card.status === "won"
+                                    ? "won"
+                                    : card.status === "lost"
+                                    ? "lost"
+                                    : "initial"
+                                }`}
+                              >
+                                {card.status === "won"
+                                  ? "Won"
+                                  : card.status === "lost"
+                                  ? "Lost"
+                                  : "Initial"}
+                              </span>
+                              <span className="history-card-status">
+                                {card.roundNumber &&
+                                  `Round: ${card.roundNumber}`}
+                              </span>
+                            </div>
+                            <Card
+                              key={cardIndex}
+                              card={card}
+                              showBadLuckIndex={true}
+                            />
+                          </li>
+                        ))}
+                      </div>
+                    </ul>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
       </div>
     </div>

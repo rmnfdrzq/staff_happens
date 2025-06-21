@@ -68,8 +68,6 @@ const StartGamePage = () => {
             options: ["Continue", "New Game"],
           });
           setShowModal(true);
-          // dispatch(setGame(activeGame)); // Set current game data
-          // navigate(`/game/${activeGame.info.id}`);
         } else if (activeGame.message?.startsWith("No active game")) {
           const response = await startNewGame();
 
