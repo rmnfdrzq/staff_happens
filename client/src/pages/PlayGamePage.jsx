@@ -1,17 +1,18 @@
 import { useState, useEffect, useRef, useMemo } from "react";
-import Card from "../components/Card";
+import Card from "../components/UI/Card";
 import MessageModal from "../components/modals/MessageModal";
 import {
   getActiveGame,
   getRandomCards,
   getGameDetails,
   playRound,
-} from "../api/api";
+} from "../api/gameAPI";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { resetSummary, setSummary } from "../redux/summarySlice";
 import { resetGame, setGame, setGameCards } from "../redux/gameSlice";
-import Loader from "../components/Loader";
+import { CONFIG } from "../../config";
+import Loader from "../components/UI/Loader";
 import "../styles/pages/GamePage.css";
 
 const PlayGamePage = () => {
@@ -47,6 +48,16 @@ const PlayGamePage = () => {
 
   const TIME = 30; // 30 seconds for timer
 
+  /**
+   * Executes a single round of the game, handling user actions, updating game state,
+   * and managing the countdown timer. It prevents multiple actions from being executed concurrently.
+   *
+   * @param {string} gameId The ID of the current game.
+   * @param {string} cardId The ID of the card selected by the user for the round.
+   * @param {string} position The chosen position for the card (e.g.: "left", "right", "center").
+   * @returns {Promise<void>} A Promise that resolves once the round processing is complete.
+   * It manages UI state, timer, and dispatches game updates.
+   */
   const executePlayRound = async (gameId, cardId, position) => {
     if (isActionInProgressRef.current) {
       return;
@@ -118,6 +129,13 @@ const PlayGamePage = () => {
     }
   };
 
+  /**
+   * Fetches the currently active game from the API and dispatches it to the Redux store.
+   * This function is used to ensure the local game state is synchronized with the server.
+   *
+   * @returns {Promise<void>} A Promise that resolves once the active game state is fetched and dispatched.
+   * It handles potential errors during the API call.
+   */
   const getActiveGameAndDispatch = async () => {
     try {
       const fetchedGame = await getActiveGame();
@@ -129,6 +147,15 @@ const PlayGamePage = () => {
     }
   };
 
+  /**
+   * Initiates a new round of the game, either in demo mode or a full game.
+   * This function handles fetching a new card, starting a countdown timer,
+   * and managing the UI state for the round. It prevents multiple simultaneous
+   * round starts.
+   *
+   * @returns {Promise<void>} A Promise that resolves once the round has been started and a new card is drawn.
+   * It manages the display of new cards, the countdown timer, and error handling.
+   */
   const startRound = async () => {
     if (isActionInProgressRef.current) return; // Prevent double click
     setLoadingRound(true);
@@ -179,6 +206,12 @@ const PlayGamePage = () => {
     await executePlayRound(currentGame.info.id, null, -2);
   };
 
+  /**
+   * Handles the click event on a position, setting the proposed position for the new card.
+   *
+   * @param {number} index The index representing the chosen position.
+   * @returns {void}
+   */
   const handlePositionClick = (index) => {
     if (newCard && !isActionInProgressRef.current) {
       // Ensure no action is in progress
@@ -186,7 +219,14 @@ const PlayGamePage = () => {
     }
   };
 
-  // Submit user insertion choice
+  /**
+   * Handles the confirmation of placing a new card in a selected position during a game round.
+   * This function validates the placement, updates the game state for both demo and full game modes,
+   * and manages UI feedback.
+   *
+   * @returns {Promise<void>} A Promise that resolves once the card placement and subsequent game state updates are complete.
+   * It manages the game logic, UI messages, and Redux dispatches.
+   */
   const handleConfirmPlacement = async () => {
     if (isActionInProgressRef.current) return; // Prevent double click or concurrent action
 
@@ -252,7 +292,12 @@ const PlayGamePage = () => {
     await executePlayRound(currentGame.info.id, newCard.id, proposedPosition);
   };
 
-  // Close modal window
+  /**
+   * Handles the closing of a modal, triggering game end logic based on the game mode.
+   *
+   * @returns {Promise<void>} A Promise that resolves once the modal is closed and any subsequent
+   * game-ending logic is initiated.
+   */
   const handleModalClose = async () => {
     setShowModal(false);
 
@@ -267,7 +312,13 @@ const PlayGamePage = () => {
     }
   };
 
-  // Handle countdown finish
+  /**
+   * Handles the case when the countdown timer for a round expires.
+   * It clears the timer, updates the game state to reflect that the card was lost due to timeout.
+   *
+   * @returns {Promise<void>} A Promise that resolves once the timeout handling and subsequent game state updates are complete.
+   * It manages the timer, UI messages, and Redux dispatches.
+   */
   const handleTimeExpired = async () => {
     clearInterval(timerRef.current);
     isTimerRunningRef.current = false;
@@ -311,7 +362,15 @@ const PlayGamePage = () => {
     }
   };
 
-  // Finish game handler
+  /**
+   * Handles the conclusion of a game, transitioning to the game summary screen
+   * and compiling the necessary data for display. This function differentiates between
+   * starting a new game, ending a demo game, or ending a full game.
+   *
+   * @param {string} finalGameData A string indicating how the game ended (e.g.: "start_new", "demo_finished", "full_game_finished").
+   * @returns {Promise<void>} A Promise that resolves once the game end process is complete,
+   * including navigation and summary state updates.
+   */
   const handleGameEnd = async (finalGameData) => {
     setShowSummary(true);
     let outcomeText = "";
@@ -404,7 +463,13 @@ const PlayGamePage = () => {
     dispatch(setSummary(summaryPayload));
   };
 
-  // Render array of current cards and insertion points
+  /**
+   * Renders a list of game cards along with interactive insertion points where a new card can be placed.
+   * This function dynamically creates a sequence of cards and "Place Here" buttons, allowing the user
+   * to select a position for the next card.
+   *
+   * @returns {Array<JSX.Element>} An array of JSX elements consisting of Card components and insertion point divs.
+   */
   const renderCardsAndInsertionPoints = () => {
     const elements = [];
     elements.push(
@@ -459,7 +524,7 @@ const PlayGamePage = () => {
         else setIsDemo(false);
       }
     }
-  }, [currentGameId]);
+  }, [currentGameId, currentGame.info?.id]);
 
   useEffect(() => {
     if (currentGame.info !== null && currentGame.info !== undefined) {
@@ -521,12 +586,9 @@ const PlayGamePage = () => {
         initialLoadRef.current = false;
       }
     }
-  }, [currentGame.info, currentGame.cards, dispatch, currentGameId, navigate]);
+  }, [currentGame.info, currentGame.cards, dispatch, currentGameId]);
 
-  useEffect(() => {
-    console.log("newCard: ", newCard);
-  }, [newCard]);
-
+  // Clear timer on unmount
   useEffect(() => {
     return () => {
       if (timerRef.current) {
@@ -579,7 +641,7 @@ const PlayGamePage = () => {
 
                         <div className="new-card-wrapper">
                           <img
-                            src={`http://localhost:5000/images/${newCard.image}`}
+                            src={`${CONFIG.IMAGES_URL}/${newCard.image}`}
                             alt={newCard.name}
                             className="new-card-image"
                           />

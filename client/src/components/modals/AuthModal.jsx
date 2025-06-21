@@ -8,6 +8,15 @@ const AuthModal = ({ show, handleClose }) => {
   const [error, setError] = useState("");
   const { login } = useAuth();
 
+  /**
+   * Handles the form submission for user login.
+   * This asynchronous function prevents the default form submission behavior,
+   * attempts to log in the user with the provided credentials, and handles
+   * success or displays an error message.
+   *
+   * @param {Event} e The submit event object from the form.
+   * @returns {Promise<void>} A Promise that resolves once the login attempt is complete.
+   */
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
@@ -21,6 +30,12 @@ const AuthModal = ({ show, handleClose }) => {
     }
   };
 
+  /**
+   * Handles the closing of the authentication modal.
+   * This function clears any displayed error messages.
+   *
+   * @returns {void}
+   */
   const handleModalClose = () => {
     setError("");
     handleClose();

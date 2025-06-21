@@ -1,19 +1,24 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { useAuth } from "../contexts/AuthContext";
-import AuthModal from "./modals/AuthModal";
-import "../styles/components/Header.css";
-import "../styles/glassEffect.css";
+import { Link } from "react-router-dom";
+import { useAuth } from "../../contexts/AuthContext";
+import AuthModal from "../modals/AuthModal";
+import "../../styles/components/Header.css";
+import "../../styles/glassEffect.css";
 
 const Header = () => {
   const { user, logout } = useAuth();
-  const navigate = useNavigate();
+
   const [showLoginModal, setShowLoginModal] = useState(false);
 
+  /**
+   * Handles the user logout process.
+   *
+   * @returns {Promise<void>} A Promise that resolves once the logout operation is attempted.
+   * It handles errors during the logout process.
+   */
   const handleLogout = async () => {
     try {
       await logout();
-      navigate("/");
     } catch (error) {
       console.error("Logout failed:", error);
     }

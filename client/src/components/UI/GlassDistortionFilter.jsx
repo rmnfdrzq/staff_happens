@@ -1,3 +1,4 @@
+// Filter for rendering glass distortion effect
 const GlassDistortionFilter = () => (
   <svg style={{ display: "none" }}>
     <filter

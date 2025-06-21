@@ -1,6 +1,6 @@
-import { useEffect, useRef } from "react";
-import "../styles/components/Card.css";
-import "../styles/glassEffect.css";
+import "../../styles/components/Card.css";
+import "../../styles/glassEffect.css";
+import { CONFIG } from "../../../config";
 
 const Card = ({
   card,
@@ -8,7 +8,7 @@ const Card = ({
   onClick,
   selected = false,
 }) => {
-  const imageSrc = `http://localhost:5000/images/${card.image}`;
+  const imageSrc = `${CONFIG.IMAGES_URL}/${card.image}`;
 
   return (
     <div

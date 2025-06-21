@@ -9,9 +9,9 @@ import StartGamePage from "./pages/StartGamePage";
 import PlayGamePage from "./pages/PlayGamePage";
 import InstructionsPage from "./pages/InstructionsPage";
 import ProfilePage from "./pages/ProfilePage";
-import Header from "./components/Header";
+import Header from "./components/UI/Header";
 import ProtectedRoute from "./components/ProtectedRoute";
-import GlassDistortionFilter from "./components/GlassDistortionFilter";
+import GlassDistortionFilter from "./components/UI/GlassDistortionFilter";
 import "./styles/_base.css";
 
 const App = () => {

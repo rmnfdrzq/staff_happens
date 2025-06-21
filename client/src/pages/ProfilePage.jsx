@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../contexts/AuthContext";
-import { getUserHistory } from "../api/api";
+import { getUserHistory } from "../api/userAPI";
 import MessageModal from "../components/modals/MessageModal";
-import Loader from "../components/Loader";
-import Card from "../components/Card";
+import Loader from "../components/UI/Loader";
+import Card from "../components/UI/Card";
 import "../styles/pages/ProfilePage.css";
 
 const ProfilePage = () => {
@@ -18,6 +18,14 @@ const ProfilePage = () => {
   const [message, setMessage] = useState(defaultMessage);
   const [showModal, setShowModal] = useState(false);
 
+  /**
+   * Formats an ISO 8601 date string into a "YYYY-MM-DD HH:MM" string.
+   * This function uses the client's local timezone for date and time conversion.
+   *
+   * @param {string} stringDate The date string to format, expected to be in ISO 8601 format ("2025-06-19T23:44:32.821Z").
+   * @returns {string} The formatted date and time string ("2025-06-19 23:44").
+   * Returns an "Invalid Date" string if the input `stringDate` cannot be parsed into a valid Date object.
+   */
   const formatDate = (stringDate) => {
     const date = new Date(stringDate);
 
@@ -38,11 +46,6 @@ const ProfilePage = () => {
     });
 
     return datePart + " " + timePart;
-  };
-
-  // Close modal window
-  const handleModalClose = async () => {
-    setShowModal(false);
   };
 
   useEffect(() => {
@@ -78,7 +81,7 @@ const ProfilePage = () => {
 
       <MessageModal
         show={showModal}
-        onClose={() => handleModalClose()}
+        onClose={() => setShowModal(false)}
         message={message}
       />
 
@@ -99,7 +102,11 @@ const ProfilePage = () => {
                         <h3>{formatDate(game.endDate)}</h3>
                         <span
                           className={`history-status-badge ${
-                            game.status === "won" ? "won" : "lost"
+                            game.status === "won"
+                              ? "won"
+                              : game.status === "lost"
+                              ? "lost"
+                              : "in_progress"
                           }`}
                         >
                           {game.status.toUpperCase()}

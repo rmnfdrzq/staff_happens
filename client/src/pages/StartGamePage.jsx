@@ -6,7 +6,7 @@ import {
   getActiveGame,
   getRandomCards,
   deleteActiveGame,
-} from "../api/api";
+} from "../api/gameAPI";
 import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { resetSummary } from "../redux/summarySlice";
@@ -23,7 +23,16 @@ const StartGamePage = () => {
   const [showModal, setShowModal] = useState(false);
   const [foundGame, setFoundGame] = useState(undefined);
 
-  // Initialize or reset the game
+  /**
+   * Initializes a new game session, either in demo mode for anonymous users
+   * or as a full game for authenticated users. It handles checking for existing active games
+   * and prompts the user to continue or start anew if found.
+   *
+   * @param {boolean} [demoMode=false] A flag indicating whether to start the game in demo mode.
+   * If true, a game will be started for anonymous users without authentication.
+   * @returns {Promise<void>} A Promise that resolves when the game initialization process is complete.
+   * It does not directly return a value but handles navigation and state updates.
+   */
   const initializeGame = async (demoMode = false) => {
     handleModalClose();
     setFoundGame(undefined);
@@ -92,6 +101,15 @@ const StartGamePage = () => {
     }
   };
 
+  /**
+   * Handles the user's choice when an active game is found, allowing them to either continue
+   * the existing game or start a completely new one. If a new game is chosen, the currently
+   * active game will be ended and deleted.
+   *
+   * @param {string} option The user's chosen action (e.g.: "Continue" or "New Game").
+   * @returns {Promise<void>} A Promise that resolves when the selected action (continuing or starting a new game).
+   * is complete. It manages navigation and state updates internally.
+   */
   const handleSwitchActiveGame = async (option) => {
     handleModalClose();
 
@@ -127,6 +145,11 @@ const StartGamePage = () => {
     }
   };
 
+  /**
+   * Resets the modal's state and hides it.
+   *
+   * @returns {void}
+   */
   const handleModalClose = () => {
     setMessage(defaultMessage);
     setShowModal(false);
@@ -134,16 +157,12 @@ const StartGamePage = () => {
 
   return (
     <div className="container">
-      {/* {error.length > 0 && (
-        <div className="margin-top-xl text-center"> */}
       <MessageModal
         show={showModal}
         onClose={() => handleModalClose()}
         message={message}
         onAction={(option) => handleSwitchActiveGame(option)}
       />
-      {/* </div>
-      )} */}
 
       <div className="game-mode-selector margin-top-xl text-center">
         <h2>Choose your game mode:</h2>

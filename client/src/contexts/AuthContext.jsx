@@ -1,5 +1,9 @@
-import React, { createContext, useContext, useState, useEffect } from "react";
-import { checkAuth, login as apiLogin, logout as apiLogout } from "../api/api";
+import { createContext, useContext, useState, useEffect } from "react";
+import {
+  checkAuth,
+  login as apiLogin,
+  logout as apiLogout,
+} from "../api/userAPI";
 
 const AuthContext = createContext();
 
