@@ -48,6 +48,34 @@ export const logout = async () => {
 };
 
 /**
+ * Sends a request to register a new user on the server.
+ * This asynchronous function dispatches user credentials (username and password)
+ * to the API's registration endpoint. It handles both successful responses and errors,
+ * returning user data upon successful registration or throwing an error otherwise.
+ *
+ * @param {string} username The username to register.
+ * @param {string} password The password for the new user.
+ * @returns {Promise<Object>} A Promise that resolves with the JSON response from the server
+ * (typically containing information about the registered user, such as their ID and username)
+ * upon successful registration.
+ * @throws {Error} If the registration request fails (e.g.: username already taken,
+ * a server error occurs), an error is thrown with a message from the server or a generic "Signup failed" message.
+ */
+export const signup = async (username, password) => {
+  const response = await fetch(`${API_BASE_URL}/auth/signup`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username, password }),
+    credentials: "include",
+  });
+  if (!response.ok) {
+    const errorData = await response.json();
+    throw new Error(errorData.message || "Signup failed");
+  }
+  return response.json();
+};
+
+/**
  * Sends a request to the API to check the current authentication status of the user.
  * This asynchronous function performs a GET request and returns the authentication
  * status received from the server.

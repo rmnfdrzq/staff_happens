@@ -6,6 +6,7 @@ import bcrypt from "bcrypt";
 import SQLiteStore from "connect-sqlite3";
 import cors from "cors";
 import dotenv from "dotenv";
+import flash from "connect-flash";
 import { CONFIG } from "./config.mjs";
 import {
   connectDb,
@@ -63,6 +64,7 @@ async function startServer() {
       })
     );
 
+    app.use(flash());
     app.use(passport.initialize());
     app.use(passport.session());
 

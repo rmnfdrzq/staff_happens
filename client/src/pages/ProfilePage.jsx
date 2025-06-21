@@ -53,7 +53,6 @@ const ProfilePage = () => {
       if (user && !authLoading) {
         try {
           const data = await getUserHistory(user.id);
-          console.log("history: ", data.history);
           setHistory(data.history);
         } catch (err) {
           console.error("Error fetching history:", err);
@@ -86,7 +85,9 @@ const ProfilePage = () => {
       />
 
       <div className="profile-page text-center">
-        {history?.length === 0 ? null : (
+        {history?.length === 0 ? (
+          <h1 className="profile-title">No games yet</h1>
+        ) : (
           <div className="flex-column w-100">
             <h1 className="profile-title">Game History</h1>
             <ul className="game-history-list flex-column gap-xl">

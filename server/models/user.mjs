@@ -11,12 +11,16 @@ class User {
   static _query(method, sql, params = []) {
     const db = getDb();
     return new Promise((resolve, reject) => {
-      db[method](sql, params, (err, result) => {
+      db[method](sql, params, function (err, result) {
         if (err) {
           console.error(`Database ${method} error:`, err.message, sql, params);
           reject(err);
         } else {
-          resolve(result);
+          if (method === "run") {
+            resolve({ lastID: this.lastID, changes: this.changes });
+          } else {
+            resolve(result);
+          }
         }
       });
     });
@@ -50,8 +54,8 @@ class User {
 
   /**
    * Creates a new user.
-   * @param {number} username Username.
-   * @param {number} hashedPassword Hashed assword.
+   * @param {string} username Username.
+   * @param {string} hashedPassword Hashed password.
    * @returns {Promise<Object>} A promise that resolves with the created user.
    */
   static async create(username, hashedPassword) {
@@ -61,7 +65,7 @@ class User {
       [username, hashedPassword]
     );
 
-    return { id: result.lastID, username, hashedPassword };
+    return { id: result.lastID, username };
   }
 }
 
