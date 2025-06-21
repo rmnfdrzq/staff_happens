@@ -5,6 +5,7 @@ import LocalStrategy from "passport-local";
 import bcrypt from "bcrypt";
 import SQLiteStore from "connect-sqlite3";
 import cors from "cors";
+import dotenv from "dotenv";
 import { CONFIG } from "./config.mjs";
 import {
   connectDb,
@@ -18,6 +19,8 @@ import authRoutes from "./routes/auth.mjs";
 import cardRoutes from "./routes/cards.mjs";
 import gameRoutes from "./routes/games.mjs";
 import userRoutes from "./routes/user.mjs";
+
+dotenv.config();
 
 const app = express();
 const SQLiteStoreSession = SQLiteStore(session);
@@ -33,7 +36,7 @@ async function startServer() {
 
     app.use(
       cors({
-        origin: "http://localhost:3000",
+        origin: process.env.CLIENT_URL || "http://localhost:3000",
         credentials: true,
       })
     );
