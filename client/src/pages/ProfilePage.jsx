@@ -100,7 +100,11 @@ const ProfilePage = () => {
                   <div className="history-item_main-info flex-column w-100 gap-s">
                     <div className="history-header">
                       <div className="flex-row gap-s">
-                        <h3>{formatDate(game.endDate)}</h3>
+                        <h3>
+                          {game.status !== "in_progress"
+                            ? formatDate(game.endDate)
+                            : formatDate(game.startDate)}
+                        </h3>
                         <span
                           className={`history-status-badge ${
                             game.status === "won"

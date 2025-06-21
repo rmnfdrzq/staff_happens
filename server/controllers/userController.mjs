@@ -58,6 +58,7 @@ const userController = {
             gameId: game.id,
             status: game.status,
             cardsCollectedInTotal: game.cards_collected + initialCards.length,
+            startDate: game.start_date,
             endDate: game.end_date,
             allCards: formattedCards.sort((a, b) => {
               // Initial cards first, then sorted by round, then sorted by bad luck index
