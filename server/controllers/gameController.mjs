@@ -3,7 +3,22 @@ import Card from "../models/card.mjs";
 import { getDb } from "../database/connection.mjs";
 
 const gameController = {
-  // Start a new game
+  /**
+   * Starts a new game for the authenticated user.
+   * - Requires user authentication.
+   * - Checks for an existing active game for the user to prevent multiple concurrent games.
+   * - Initiates a database transaction to ensure atomicity of game creation and initial card assignment.
+   * - Creates a new game record in the database.
+   * - Selects a set of initial random cards.
+   * - Adds these cards to the game with "initial" status.
+   * - Commits the transaction on success.
+   * - Responds with the new game details and initial cards (status 201).
+   * - Rolls back the transaction and handles errors if any step fails.
+   *
+   * @param {Object} req The Express request object, with `req.user` (from Passport.js) and `req.body`.
+   * @param {Object} res The Express response object.
+   * @returns {Promise<void>} Sends a JSON response with status 201, 401, 409, or 500.
+   */
   startGame: async (req, res) => {
     if (!req.user) {
       return res
@@ -75,7 +90,18 @@ const gameController = {
     }
   },
 
-  // Get current active game for the user
+  /**
+   * Retrieves the current active game for the authenticated user.
+   * - Requires user authentication.
+   * - Finds the user's active game.
+   * - If no active game is found, responds with a 200 OK and an empty game object/cards.
+   * - If an active game is found, fetches all associated cards for that game.
+   * - Responds with the active game's info and its cards.
+   *
+   * @param {Object} req The Express request object, with `req.user`.
+   * @param {Object} res The Express response object.
+   * @returns {Promise<void>} Sends a JSON response with status 200, 401, or 500.
+   */
   getActiveGame: async (req, res) => {
     if (!req.user) {
       return res
@@ -101,7 +127,19 @@ const gameController = {
     }
   },
 
-  // Get details for a specific game by its ID (for summary)
+  /**
+   * Retrieves full details for a specific game by its ID.
+   * - Requires user authentication.
+   * - Validates if the game ID is provided.
+   * - Finds the game by ID.
+   * - **Security Check:** Ensures the requested game belongs to the authenticated user to prevent unauthorized access.
+   * - Fetches all associated game cards (initial, won, lost) for the game.
+   * - Responds with game information and its cards.
+   *
+   * @param {Object} req The Express request object, with `req.user` and `req.params.id`.
+   * @param {Object} res The Express response object.
+   * @returns {Promise<void>} Sends a JSON response with status 200, 401, 403, 404, 400, or 500.
+   */
   getGameDetails: async (req, res) => {
     if (!req.user) {
       return res.status(401).json({ error: "Authentication required." });
@@ -138,7 +176,16 @@ const gameController = {
     }
   },
 
-  // Play a round (draw a card)
+  /**
+   * Processes a single round of the game (drawing and placing a card).
+   * - Requires user authentication.
+   * - Validates input parameters (`gameId`, `newCardId`, `proposedPosition`).
+   * - Retrieves the game and performs security checks (game existence, ownership, status).
+   *
+   * @param {Object} req The Express request object, with `req.user` and `req.body` containing `gameId`, `newCardId`, and `proposedPosition`.
+   * @param {Object} res The Express response object.
+   * @returns {Promise<void>} Sends a JSON response with status 200, 400, 401, 404, or 500.
+   */
   playRound: async (req, res) => {
     if (!req.user) {
       return res
@@ -333,7 +380,17 @@ const gameController = {
     }
   },
 
-  // End/reset game (e.g., if user wants to quit current game)
+  /**
+   * Ends an active game for the authenticated user.
+   * - Requires user authentication.
+   * - Finds the user's active game.
+   * - Updates the game's status to "lost" (or "ended_manually") in the database.
+   * - Responds with a success message and the ended game ID.
+   *
+   * @param {Object} req The Express request object, with `req.user`.
+   * @param {Object} res The Express response object.
+   * @returns {Promise<void>} Sends a JSON response with status 200, 401, 404, or 500.
+   */
   endGame: async (req, res) => {
     if (!req.user) {
       return res.status(401).json({ error: "Authentication required" });
@@ -366,6 +423,17 @@ const gameController = {
     }
   },
 
+  /**
+   * Deletes an active game by its ID for the authenticated user.
+   * - Requires user authentication.
+   * - Validates if game ID is provided.
+   * - Fetches game details and performs security checks (game existence, ownership, active status).
+   * - Deletes the game from the database.
+   *
+   * @param {Object} req The Express request object, with `req.user` and `req.params.id`.
+   * @param {Object} res The Express response object.
+   * @returns {Promise<void>} Sends a JSON response with status 200, 400, 401, 403, 404, 409, or 500.
+   */
   deleteActiveGame: async (req, res) => {
     if (!req.user) {
       return res.status(401).json({ error: "Authentication required." });

@@ -22,7 +22,6 @@ function runQuery(method, sql, params = []) {
 }
 
 const dbRun = (sql, params) => runQuery("run", sql, params);
-const dbGet = (sql, params) => runQuery("get", sql, params);
 const dbAll = (sql, params) => runQuery("all", sql, params);
 
 /**
@@ -74,7 +73,13 @@ export async function closeDb() {
 }
 
 /**
- * Creates tables if they don't exist
+ * Initializes the database schema by creating necessary tables if they don't already exist.
+ * This function ensures the `users`, `cards`, `games`, and `game_cards` tables are present
+ * in the connected SQLite database. It also enables foreign key constraints.
+ *
+ * @returns {Promise<void>} A promise that resolves when the database schema has been successfully
+ * initialized, or rejects if a database connection is not established or an error occurs during schema creation.
+ * @throws {Error} Throws an error if the database connection (`db`) is not yet established.
  */
 export async function initializeDbSchema() {
   if (!db) {
@@ -132,7 +137,13 @@ export async function initializeDbSchema() {
 }
 
 /**
- * Preloads default users into the database if they don't exist
+ * Preloads default user data into the database if no users currently exist.
+ * This function is useful for development or initial setup to ensure there's at least one
+ * user available for testing purposes without manual creation.
+ *
+ * @returns {Promise<void>} A promise that resolves when the user preloading process is complete.
+ * @throws {Error} Throws an error if the database connection (`db`) is not yet established.
+ * Also propagates any errors from database queries or password hashing.
  */
 export async function preloadUsers() {
   if (!db) {
@@ -142,10 +153,10 @@ export async function preloadUsers() {
   const existingUsers = await dbAll("SELECT * FROM users");
 
   if (existingUsers.length === 0) {
-    const hashedPassword1 = await bcrypt.hash("password123", 10);
+    const hashedPassword1 = await bcrypt.hash("test", 10);
 
     await dbRun("INSERT INTO users (username, hashed_password) VALUES (?, ?)", [
-      "testuser1",
+      "test",
       hashedPassword1,
     ]);
 
@@ -156,7 +167,13 @@ export async function preloadUsers() {
 }
 
 /**
- * Preloads default cards into the database if they don't exist
+ * Preloads default card data into the database if no cards currently exist.
+ * This function iterates over a predefined list of `initialCards` (assumed to be
+ * imported or defined elsewhere in the module) and inserts them into the `cards` table.
+ *
+ * @returns {Promise<void>} A promise that resolves when the card preloading process is complete.
+ * @throws {Error} Throws an error if the database connection (`db`) is not yet established.
+ * Also propagates any errors from database insert queries.
  */
 export async function preloadCards() {
   if (!db) {
