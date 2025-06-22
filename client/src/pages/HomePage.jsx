@@ -51,37 +51,21 @@ const HomePage = () => {
             </div>
           </div>
 
-          {user ? (
-            <>
-              <div className="home-buttons">
-                <Link to="/game" className="btn btn-primary">
-                  Start New Game
+          <div>
+            <div className="home-buttons">
+              <Link to="/game" className="btn btn-primary">
+                Start New Game
+              </Link>
+            </div>
+            <div className="home-login-info">
+              <div className="flex-column flex-center gap-s">
+                <p>Don't know how to play? </p>
+                <Link to="/instructions" className="in-text-btn">
+                  Check out the rules
                 </Link>
               </div>
-              <div className="home-login-info">
-                <div className="flex-column flex-center gap-s">
-                  <p>Don't know how to play? </p>
-                  <Link to="/instructions" className="in-text-btn">
-                    Check out the rules
-                  </Link>
-                  {/* <span onClick={} className="in-text-btn">Check out the rules</span> */}
-                </div>
-              </div>
-            </>
-          ) : (
-            <>
-              <p>Login to save your game history and play full games.</p>
-              <div className="home-buttons">
-                <Link to="/game" className="btn btn-secondary">
-                  Play Demo Game (1 round)
-                </Link>
-              </div>
-              <p className="margin-top-lg">
-                New user? Check out the{" "}
-                <Link to="/instructions">instructions</Link>.
-              </p>
-            </>
-          )}
+            </div>
+          </div>
 
           <div className="game-summary-overlay">
             <div className="game-summary-glass-container liquidGlass-wrapper">

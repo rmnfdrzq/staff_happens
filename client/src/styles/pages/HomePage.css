@@ -9,6 +9,16 @@
 
 .home-section {
   padding-top: var(--spacing-lg);
+  z-index: 3;
+}
+
+.home-login-info {
+  margin-top: var(--spacing-lg);
+}
+
+.home-login-info p,
+.home-login-info a {
+  z-index: 3;
 }
 
 .home-buttons {

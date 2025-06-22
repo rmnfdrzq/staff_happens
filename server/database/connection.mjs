@@ -153,11 +153,16 @@ export async function preloadUsers() {
   const existingUsers = await dbAll("SELECT * FROM users");
 
   if (existingUsers.length === 0) {
-    const hashedPassword1 = await bcrypt.hash("test", 10);
+    const hashedPassword1 = await bcrypt.hash("test1", 10);
+    const hashedPassword2 = await bcrypt.hash("test2", 10);
 
     await dbRun("INSERT INTO users (username, hashed_password) VALUES (?, ?)", [
-      "test",
+      "test1",
       hashedPassword1,
+    ]);
+    await dbRun("INSERT INTO users (username, hashed_password) VALUES (?, ?)", [
+      "test2",
+      hashedPassword2,
     ]);
 
     console.log("Default users inserted.");
