@@ -526,7 +526,13 @@ const PlayGamePage = () => {
     }
   }, [currentGameId, currentGame.info?.id]);
 
+  // On page load and reload
   useEffect(() => {
+    if (currentGame.info === null && currentGameId === "demo") {
+      navigate("/game");
+      return;
+    }
+
     if (currentGame.info !== null && currentGame.info !== undefined) {
       setIsDemo(currentGame.info.id === "demo");
 

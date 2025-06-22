@@ -8,19 +8,19 @@ const HomePage = () => {
 
   const previewCards = [
     {
-      name: "Missed document submission deadline",
-      image: "student.png",
-      bad_luck_index: 58.0,
+      name: "Unexpected question in the exam",
+      image: "unexpected_questions.png",
+      bad_luck_index: 27.0,
     },
     {
-      name: "Couldn't choose thesis topic",
-      image: "student.png",
-      bad_luck_index: 42.0,
+      name: "Canceled lecture you were looking forward to",
+      image: "canceled_lecture.png",
+      bad_luck_index: 12.0,
     },
     {
-      name: "Forgot friend's birthday",
-      image: "student.png",
-      bad_luck_index: 11.0,
+      name: "Last-minute exam preparation",
+      image: "last_minute.png",
+      bad_luck_index: 47.0,
     },
   ];
 

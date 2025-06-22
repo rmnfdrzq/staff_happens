@@ -17,7 +17,7 @@ const InstructionsPage = () => {
 
         <div className="instructions-block_info gap-m flex-column flex-center">
           <h3 className="instructions-section-title">Game Setup</h3>
-          <ul className="instructions-list text-left">
+          <ul className="instructions-list text-left w-100">
             <li className="instructions-list-item">
               The game starts with you receiving 3 random "horrible situation"
               cards. You will see their name, image, and their unique bad luck
@@ -38,7 +38,7 @@ const InstructionsPage = () => {
 
         <div className="instructions-block_info gap-m flex-column flex-center">
           <h3 className="instructions-section-title">Rounds</h3>
-          <ul className="instructions-list text-left">
+          <ul className="instructions-list text-left w-100">
             <li className="instructions-list-item">
               Each round, a new "horrible situation" card will be presented. You
               will see its name and image, but NOT its bad luck index.
@@ -74,7 +74,7 @@ const InstructionsPage = () => {
 
         <div className="instructions-block_info gap-m flex-column flex-center">
           <h3 className="instructions-section-title">Game End Conditions</h3>
-          <ul className="instructions-list text-left">
+          <ul className="instructions-list text-left w-100">
             <li className="instructions-list-item">
               <strong>Win Condition:</strong> Collect a total of 6 cards.
             </li>
@@ -93,7 +93,7 @@ const InstructionsPage = () => {
 
         <div className="instructions-block_info gap-m flex-column flex-center">
           <h3 className="instructions-section-title">User Types</h3>
-          <ul className="instructions-list text-left">
+          <ul className="instructions-list text-left w-100">
             <li className="instructions-list-item">
               <strong>Registered Users:</strong> Play full games, progress is
               saved, and game history is visible on your profile.
