@@ -27,18 +27,6 @@ class Card {
   }
 
   /**
-   * Retrieves all cards from the database, ordered by bad_luck_index in ascending order.
-   * @returns {Promise<Array<Object>>} A promise that resolves with an array of all card objects,
-   * each containing id, name, image, and bad_luck_index. Returns an empty array if no cards are found.
-   */
-  static async getAll() {
-    return Card._query(
-      "all",
-      "SELECT id, name, image, bad_luck_index FROM cards ORDER BY bad_luck_index ASC"
-    );
-  }
-
-  /**
    * Finds a single card by its ID.
    * @param {number} id The ID of the card to find.
    * @returns {Promise<Object|undefined>} A promise that resolves with the card object
