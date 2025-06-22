@@ -37,16 +37,16 @@ const Header = () => {
               Home
             </Link>
             <Link to="/instructions" className="nav-link">
-              Instructions
+              Rules
             </Link>
             <Link to="/game" className="nav-link">
-              Play Game
+              Play
             </Link>
           </nav>
           <div className="auth-section">
             {user ? (
               <>
-                <span className="auth-username">
+                <span className="auth-username nav-link">
                   <span className="text-light">
                     <Link to="/profile" className="nav-link">
                       {user.username}

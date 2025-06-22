@@ -1,14 +1,8 @@
 .instructions-page {
   margin: 0 auto;
-  padding: var(--spacing-xl);
-}
-
-.instructions-title {
-  font-size: 2em;
 }
 
 .instructions-lead {
-  font-size: 1.1em;
   width: 70%;
 }
 
@@ -22,10 +16,6 @@
 .instructions-block_info {
   z-index: 2;
   width: 100%;
-}
-
-.instructions-section-title {
-  font-size: 1.5em;
 }
 
 .instructions-list {

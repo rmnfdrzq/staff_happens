@@ -3,7 +3,7 @@ import "../styles/pages/InstructionsPage.css";
 const InstructionsPage = () => {
   return (
     <div className="container instructions-page text-center flex-column flex-center gap-l">
-      <h1 className="instructions-title">How to Play "Stuff Happens"</h1>
+      <h2>How to Play "Stuff Happens"</h2>
       <p className="instructions-lead">
         "Stuff Happens" is a single-player web adaptation of the popular board
         game. Your goal is to collect 6 "horrible situation" cards by correctly
@@ -16,7 +16,7 @@ const InstructionsPage = () => {
         <div className="liquidGlass-shine"></div>
 
         <div className="instructions-block_info gap-m flex-column flex-center">
-          <h2 className="instructions-section-title">Game Setup</h2>
+          <h3 className="instructions-section-title">Game Setup</h3>
           <ul className="instructions-list text-left">
             <li className="instructions-list-item">
               The game starts with you receiving 3 random "horrible situation"
@@ -37,7 +37,7 @@ const InstructionsPage = () => {
         <div className="liquidGlass-shine"></div>
 
         <div className="instructions-block_info gap-m flex-column flex-center">
-          <h2 className="instructions-section-title">Rounds</h2>
+          <h3 className="instructions-section-title">Rounds</h3>
           <ul className="instructions-list text-left">
             <li className="instructions-list-item">
               Each round, a new "horrible situation" card will be presented. You
@@ -73,7 +73,7 @@ const InstructionsPage = () => {
         <div className="liquidGlass-shine"></div>
 
         <div className="instructions-block_info gap-m flex-column flex-center">
-          <h2 className="instructions-section-title">Game End Conditions</h2>
+          <h3 className="instructions-section-title">Game End Conditions</h3>
           <ul className="instructions-list text-left">
             <li className="instructions-list-item">
               <strong>Win Condition:</strong> Collect a total of 6 cards.
@@ -92,15 +92,15 @@ const InstructionsPage = () => {
         <div className="liquidGlass-shine"></div>
 
         <div className="instructions-block_info gap-m flex-column flex-center">
-          <h2 className="instructions-section-title">User Types</h2>
+          <h3 className="instructions-section-title">User Types</h3>
           <ul className="instructions-list text-left">
             <li className="instructions-list-item">
               <strong>Registered Users:</strong> Play full games, progress is
               saved, and game history is visible on your profile.
             </li>
             <li className="instructions-list-item">
-              <strong>Anonymous Users (Visitors):</strong> Can view instructions
-              and play only demo games (single round). History is not saved.
+              <strong>Anonymous Users (Visitors):</strong> Can view rules and
+              play only demo games (single round). History is not saved.
             </li>
           </ul>
         </div>

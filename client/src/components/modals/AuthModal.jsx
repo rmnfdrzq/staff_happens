@@ -203,7 +203,7 @@ const AuthModal = ({ show, handleClose }) => {
                     <span>Don't have an account? </span>
                     <span
                       onClick={() => handleSwitchOption("signup")}
-                      className="signup-btn"
+                      className="in-text-btn"
                     >
                       SignUp
                     </span>
@@ -213,7 +213,7 @@ const AuthModal = ({ show, handleClose }) => {
                     <span>Already have an account? </span>
                     <span
                       onClick={() => handleSwitchOption("login")}
-                      className="signup-btn"
+                      className="in-text-btn"
                     >
                       LogIn
                     </span>

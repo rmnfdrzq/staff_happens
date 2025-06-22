@@ -9,11 +9,8 @@
   border-radius: var(--border-radius-l);
 }
 
-.header-brand {
-  color: var(--color-text-light);
-  font-size: 1.5em;
-  font-weight: 700;
-  text-decoration: none;
+.header .btn {
+  font-size: 20px;
 }
 
 .nav-links {
@@ -22,7 +19,7 @@
 }
 
 .nav-link {
-  padding: 0.4rem 0.6rem;
+  padding: 6px 9px;
   transition: all 0.15s ease-in;
 }
 

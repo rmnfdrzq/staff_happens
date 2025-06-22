@@ -646,13 +646,17 @@ const PlayGamePage = () => {
                             className="new-card-image"
                           />
                         </div>
-                        <div className="situation-description flex-column gap-xl">
+                        <div className="situation-description flex-column flex-center gap-xl text-center">
                           <h3>Your situation:</h3>
                           <p>{newCard.name}</p>
-                          <p className="margin-top-md text-danger">
-                            Time left: {countdown} seconds
+                          <p className="margin-top-md">
+                            Time left:{" "}
+                            <span className="text-danger">
+                              {" "}
+                              {countdown} sec
+                            </span>
                           </p>
-                          <div className="flex-center margin-top-lg">
+                          <div className="flex-center">
                             <button
                               onClick={handleConfirmPlacement}
                               className="btn btn-primary"

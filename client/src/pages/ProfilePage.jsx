@@ -86,10 +86,10 @@ const ProfilePage = () => {
 
       <div className="profile-page text-center">
         {history?.length === 0 ? (
-          <h1 className="profile-title">No games yet</h1>
+          <h2 className="profile-title">No games yet</h2>
         ) : (
           <div className="flex-column w-100">
-            <h1 className="profile-title">Game History</h1>
+            <h2 className="profile-title">Game History</h2>
             <ul className="game-history-list flex-column gap-xl">
               {history?.map((game) => (
                 <li key={game.id} className="history-item liquidGlass-wrapper">
@@ -99,14 +99,14 @@ const ProfilePage = () => {
 
                   <div className="history-item_main-info flex-column w-100 gap-s">
                     <div className="history-header">
-                      <div className="flex-row gap-s">
-                        <h3>
+                      <div className="flex-row flex-center gap-s">
+                        <h4>
                           {game.status !== "in_progress"
                             ? formatDate(game.endDate)
                             : formatDate(game.startDate)}
-                        </h3>
+                        </h4>
                         <span
-                          className={`history-status-badge ${
+                          className={`history-status-badge game-bage ${
                             game.status === "won"
                               ? "won"
                               : game.status === "lost"

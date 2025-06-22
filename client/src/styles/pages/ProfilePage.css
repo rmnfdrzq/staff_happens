@@ -1,10 +1,9 @@
 .profile-page {
   margin: 0 auto;
-  padding: var(--spacing-xl);
+  padding: 0 var(--spacing-xl);
 }
 
 .profile-title {
-  font-size: 2em;
   margin-bottom: var(--spacing-lg);
 }
 
@@ -56,6 +55,7 @@
 
 .history-card-item_header {
   max-height: 28px;
+  font-size: 14px;
   padding: 0 var(--spacing-xs);
   margin-bottom: var(--spacing-sm);
 }
@@ -64,10 +64,15 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  font-size: 14px;
   padding: 2px var(--spacing-sm);
   border-radius: var(--border-radius-ss);
-  font-size: 0.8em;
+  font-size: 12px;
   font-weight: 600;
+}
+
+.game-bage {
+  height: 28px;
 }
 
 .history-status-badge.initial {
@@ -107,7 +112,6 @@
 }
 
 .history-card-item {
-  font-size: 0.9em;
   margin-top: var(--spacing-sm);
   flex-shrink: 0;
   flex-grow: 0;

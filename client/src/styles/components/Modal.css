@@ -30,7 +30,6 @@
 }
 
 .modal-title {
-  font-size: 1.5em;
   font-weight: 700;
 }
 
@@ -40,7 +39,7 @@
   top: 10px;
   right: 15px;
   border: none;
-  font-size: 1.5em;
+  font-size: 30px;
   cursor: pointer;
   color: var(--color-primary);
 }

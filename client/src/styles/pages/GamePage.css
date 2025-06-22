@@ -2,10 +2,6 @@
   width: 220px;
 }
 
-.game-title {
-  font-size: 2em;
-}
-
 .game-info {
   padding: var(--spacing-md);
   background-color: var(--color-info);
@@ -63,8 +59,14 @@
   justify-content: flex-start;
   align-items: flex-start;
   text-align: left;
+  min-width: 330px;
+  max-width: 330px;
   height: 100%;
   z-index: 5;
+}
+
+.situation-description p {
+  font-weight: 400;
 }
 
 .user-selection {
