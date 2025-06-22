@@ -1,0 +1,40 @@
+.header {
+  padding: var(--spacing-md) var(--spacing-lg);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-xl);
+  color: var(--color-primary);
+  font-size: 20px;
+  border-radius: var(--border-radius-l);
+}
+
+.header .btn {
+  font-size: 20px;
+}
+
+.nav-links {
+  display: flex;
+  gap: var(--spacing-lg);
+}
+
+.nav-link {
+  padding: 6px 9px;
+  transition: all 0.15s ease-in;
+}
+
+.nav-link:hover {
+  transform: scale(0.9);
+}
+
+.auth-section {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+.auth-username {
+  color: var(--color-text-light);
+  font-weight: 400;
+  margin-right: var(--spacing-sm);
+}

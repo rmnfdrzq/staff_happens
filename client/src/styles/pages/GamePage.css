@@ -1,0 +1,133 @@
+.game-mode-selector .btn {
+  width: 220px;
+}
+
+.game-info {
+  padding: var(--spacing-md);
+  background-color: var(--color-info);
+  color: var(--color-text-light);
+  border-radius: var(--border-radius-s);
+}
+
+.game-board-container {
+  display: flex;
+  flex-direction: column;
+}
+
+.game-board-header {
+  justify-content: space-between;
+}
+
+.game-board-layout {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--spacing-md);
+  padding: 0 var(--spacing-md);
+  border-radius: var(--border-radius-s);
+  z-index: 2;
+}
+
+.new-card-container {
+  width: 100%;
+  max-width: 600px;
+  border-radius: var(--border-radius-s);
+}
+
+.new-card-section {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 0 var(--spacing-lg) var(--spacing-lg) var(--spacing-lg);
+}
+
+.new-card-wrapper {
+  width: 208px;
+  height: 277px;
+  border-radius: var(--border-radius-s);
+  z-index: 5;
+}
+
+.new-card-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 16px;
+}
+
+.situation-description {
+  justify-content: flex-start;
+  align-items: flex-start;
+  text-align: left;
+  min-width: 330px;
+  max-width: 330px;
+  height: 100%;
+  z-index: 5;
+}
+
+.situation-description p {
+  font-weight: 400;
+}
+
+.user-selection {
+  max-width: 1000px;
+}
+
+.insertion-point {
+  width: 160px;
+  height: 250px;
+  border: 2px dashed var(--color-inactive);
+  border-radius: var(--border-radius-s);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--color-inactive);
+  transition: border-color 0.2s ease-in-out;
+}
+
+.insertion-point.selected {
+  border-color: var(--color-success);
+  color: var(--color-success);
+}
+
+.insertion-point:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.game-summary-section {
+  padding: var(--spacing-xl);
+  border-radius: var(--border-radius-l);
+}
+
+.game-summary-info {
+  z-index: 5;
+}
+
+.game-summary_cards-list {
+  z-index: 2;
+}
+
+.game-summary-overlay {
+  z-index: 0;
+  position: fixed;
+  top: 420px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100vw;
+}
+
+.game-summary-glass-container {
+  width: 100%;
+  height: 100%;
+  border-top-left-radius: var(--border-radius-xl);
+  border-top-right-radius: var(--border-radius-xl);
+}
+
+.game-summary-overlay .liquidGlass-shine {
+  box-shadow: inset 0px 1.5px 0px 0 rgba(255, 255, 255, 0.15),
+    inset 0px 0px 0px 0px rgba(255, 255, 255, 0.15);
+}

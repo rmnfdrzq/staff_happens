@@ -1,0 +1,28 @@
+.instructions-page {
+  margin: 0 auto;
+}
+
+.instructions-lead {
+  width: 70%;
+}
+
+.instructions-block {
+  padding: var(--spacing-md) var(--spacing-xl) var(--spacing-xl)
+    var(--spacing-xl);
+  border-radius: var(--border-radius-m);
+  width: 80%;
+}
+
+.instructions-block_info {
+  z-index: 2;
+  width: 100%;
+}
+
+.instructions-list {
+  list-style-type: disc;
+  padding-left: var(--spacing-lg);
+}
+
+.instructions-list-item {
+  margin-bottom: var(--spacing-sm);
+}

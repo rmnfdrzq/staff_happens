@@ -1,0 +1,125 @@
+.profile-page {
+  margin: 0 auto;
+  padding: 0 var(--spacing-xl);
+}
+
+.profile-title {
+  margin-bottom: var(--spacing-lg);
+}
+
+.game-history-section {
+  margin-top: var(--spacing-xl);
+}
+
+.game-history-list {
+  overflow: hidden;
+}
+
+.history-item {
+  padding: var(--spacing-md) var(--spacing-md) var(--spacing-lg)
+    var(--spacing-md);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-sm);
+  border-radius: var(--border-radius-s);
+}
+
+.history-item_main-info {
+  z-index: 2;
+}
+
+.history-item:last-child {
+  border-bottom: none;
+}
+
+.history-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 0 var(--spacing-lg);
+}
+
+.cards-involved-title {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  padding: 0 var(--spacing-lg);
+}
+
+.history-secondary-info {
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.history-card-item_header {
+  max-height: 28px;
+  font-size: 14px;
+  padding: 0 var(--spacing-xs);
+  margin-bottom: var(--spacing-sm);
+}
+
+.history-status-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  padding: 2px var(--spacing-sm);
+  border-radius: var(--border-radius-ss);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.game-bage {
+  height: 28px;
+}
+
+.history-status-badge.initial {
+  background-color: var(--color-inactive);
+  color: var(--color-text-light);
+}
+
+.history-status-badge.won {
+  background-color: var(--color-success);
+  color: var(--color-text-light);
+}
+
+.history-status-badge.lost {
+  background-color: var(--color-danger);
+  color: var(--color-text-light);
+}
+
+.history-status-badge.in_progress {
+  background-color: var(--color-warning);
+  color: var(--color-text-light);
+}
+
+.history-card-list {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* margin-top: var(--spacing-sm); */
+}
+
+.history-cards-container {
+  list-style: none;
+  max-width: 1000px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+}
+
+.history-card-item {
+  margin-top: var(--spacing-sm);
+  flex-shrink: 0;
+  flex-grow: 0;
+  flex-basis: auto;
+}
+
+.history-card-status {
+  font-weight: 400;
+  display: block;
+  text-align: center;
+}
