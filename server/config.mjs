@@ -6,7 +6,7 @@ const __dirname = path.dirname(__filename);
 
 const DB_FILE_PATH = "./data/staffhappens.sqlite";
 const DB_PATH = path.resolve(__dirname, DB_FILE_PATH);
-const SESSION_FILES_DIR = path.resolve(__dirname, "./sessions");
+const SESSION_FILES_DIR = path.resolve(__dirname, "./");
 
 export const CONFIG = {
   APP_PORT: process.env.PORT || 5000,
