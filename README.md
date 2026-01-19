@@ -1,8 +1,24 @@
-[![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/ArqHNgsV)
+# Stuff Happens
 
-# Exam #1: "Stuff Happens"
+A personal full-stack web application built with React and Node.js.
 
-## Student: s336891 RUMIANTSEV FEDOR
+## About the project
+This project was developed as a personal practice project to demonstrate full-stack fundamentals, including frontend architecture, REST API design, authentication flows, and basic database modeling.
+
+The main goal was to build a complete, working application with clear separation between frontend and backend, focusing on readability, maintainability, and end-to-end feature implementation.
+
+## What I focused on
+- Component-based frontend architecture in React
+- REST API integration between frontend and backend
+- Authentication and protected routes
+- Basic state and error handling
+- Clear project structure and code readability
+
+---
+
+## Technical details
+
+The sections below describe the technical implementation of the project, including API endpoints, database schema, and application structure.
 
 ## React Client Application Routes
 
